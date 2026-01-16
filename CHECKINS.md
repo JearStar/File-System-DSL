@@ -8,6 +8,11 @@ Our DSL is a scripting language that supports file system management operations,
 - Conditional filtering based on file name/metadata (such as last modified date, file size, etc.)
 
 ### Example snippets:
+- Delete all files greater than 10MB in fldr
+  ```
+  SET fldr /home/folder_A
+  FOR X IN fldr DELETE IF X.size > 10MB
+  ```
 - Move all files with the extension .txt from src to dst
   ```
   SET src /home/folder_A
