@@ -1,1 +1,23 @@
-Use this file to commit information clearly documenting your check-ins' content. If you want to store more information/details besides what's required for the check-ins that's fine too. Make sure that your TA has had a chance to sign off on your check-in each week (before the deadline); typically you should discuss your material with them before finalizing it here.
+## Check-In 1
+
+Our DSL is a scripting language that supports file system management operations, aimed at users who want to create/delete/modify files in an automated manner using simple statements.
+
+### Some rich language features our DSL will have:
+- Variables (mutable states) to store names
+- Iteration over directories
+- Conditional filtering based on file name/metadata (such as last modified date, file size, etc.)
+
+### Example snippets:
+- Move all files with the extension .txt from src to dst
+  ```
+  SET src /home/folder_A
+  SET dst /home/folder_B
+  FOR X IN src MOVE dst IF ENDS_IN .txt
+  ```
+### How our DSL is domain-specific:
+
+Our DSL specifically provides functionalities for file system management. Keywords will be specifically for that functionality such as DELETE, MOVE, COPY, ZIP, UNZIP, CREATE. You will be able to access file metadata such as size, extension, name, path with simple fields in dot notation (e.g. file.size) which can be used in comparison logic.
+
+### TODO:
+- Fully specify the syntax of our DSL
+- Design the AST that will be used to represent our DSL
