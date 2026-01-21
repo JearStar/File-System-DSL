@@ -26,3 +26,6 @@ Our DSL specifically provides functionalities for file system management. Keywor
 ### TODO:
 - Fully specify the syntax of our DSL
 - Design the AST that will be used to represent our DSL
+
+## Check-In 2
+[CPSC410 Checkin 2.pdf](https://github.students.cs.ubc.ca/user-attachments/files/1079/CPSC410.Checkin.2.pdf)
