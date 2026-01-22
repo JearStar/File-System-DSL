@@ -28,6 +28,8 @@ Our DSL specifically provides functionalities for file system management. Keywor
 - Design the AST that will be used to represent our DSL
 
 ## Check-In 2
+Project Proposal:
 [CPSC410 Checkin 2.pdf](https://github.students.cs.ubc.ca/user-attachments/files/1079/CPSC410.Checkin.2.pdf)
 
+Check-in Report:
 [CPSC410 Checkin 2 Report Progress.pdf](https://github.students.cs.ubc.ca/user-attachments/files/1080/CPSC410.Checkin.2.Report.Progress.pdf)
