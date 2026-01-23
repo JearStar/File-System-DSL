@@ -29,7 +29,7 @@ Our DSL specifically provides functionalities for file system management. Keywor
 
 ## Check-In 2
 Project Proposal:
-[CPSC410 Checkin 2.pdf](https://github.students.cs.ubc.ca/user-attachments/files/1079/CPSC410.Checkin.2.pdf)
+[Project Proposal.pdf](https://github.students.cs.ubc.ca/CPSC410-2025W-T2/Project1Group9/blob/main/check-ins/Project%20Proposal.pdf)
 
 Check-in Report:
 [CPSC410 Checkin 2 Report Progress.pdf](https://github.students.cs.ubc.ca/user-attachments/files/1080/CPSC410.Checkin.2.Report.Progress.pdf)
