@@ -85,3 +85,62 @@ Week 4 - Polish & Documentation
 - Handle edge cases and unsafe operations
 - Write documentation and CLI usage examples
 - Prepare demo and final report
+
+## Check-In 3
+### Explain a mockup of your concrete language design (as used for your first user study), including descriptions of both the syntax and what is meant to happen. Include the example snippets you used in your user study, and their outputs.
+1. Write a statement to move the file with the name "moveme" to dst "movehere" 
+Output:
+```
+SET movehere /destination/path;
+SET moveme /source/file.ext;
+MOVE moveme movehere;
+```
+
+3. Write a statement to move the file with the name "moveme" to dst "movehere" if the file starts with "move"
+Output:
+```
+SET movehere /destination/path;
+SET moveme /source/moveme.ext;
+MOVE moveme IF STARTS_WITH move;
+```
+
+5. Write a loop to go through all the files in Directory/Home and move them to Directory/Desktop 
+Output:
+```
+SET src Directory/Home
+SET dst Directory/Desktop
+FOR x IN src MOVE x dst
+```
+### Notes about your first user study. What did they find easy/difficult?
+
+Users found using if statements quite difficult. It was not intuitive as written in our syntax, but we are unsure if it's because the actual language is difficult to understand or if there was a gap in understanding for how Antlr syntax worked. 
+
+### What did you learn from your user(s)?
+
+Users with no prior coding experience found the concept of using for and conditionals challenging. Users with little/none prior coding experience also tended not to utilize using the SET operation, when possible.
+
+### Is there anything you would have done differently? Can this be done for your final user study?
+
+I would target those more familiar with scripting languages for our user study as our DSL is designed specifically for those who would want to interact with computer systems via automation.
+
+
+### What changes to your language design have you made so far, or are considering? How does this affect the example snippets you include here?
+We chose to add more conditions that would make sense in the context of our language. Initially we only had ENDS_IN, but now we have other primitives such as CONTAINS and  STARTS_WITH to expand the functionality of our DSL (since file systems also have these “conditions” to search for files, we thought including them in the DSL would be nice). This doesn’t affect the provided snippets, but it does allow us to do a lot more with our DSL :) 
+
+### Any changes to your project timeline/plan that you need to make?
+Things are going to plan as of now so there are no changes that we need to make. 
+
+### Are there new tests you can write now, based on your current project status? How can your snippets be made into unit tests, and for which component(s)?
+
+We could write basic unit tests for each of our features, especially for the new conditions we added such as STARTS_WITH and CONTAINS. These tests would focus first on the parser by using our DSL snippets as input and checking that they parse successfully and produce the expected parse tree structure (maybe we can check this by converting the file system change into a text representation and comparing it against an “expected” text representation, TBD) 
+
+Some options for what we could do for unit tests include: 
+Verify that FOR statements correctly include an IF clause and that each condition token is recognized properly. 
+Write lexer tests to ensure comments are skipped, paths are tokenized correctly, and invalid characters do not break parsing. 
+Beyond grammar-level tests, we can also create unit tests for the interpreter or visitor component that translates the parse tree into executable commands, such as confirming that SET correctly stores variables, MOVE resolves destinations properly, and FOR loops apply filters as expected. 
+
+
+### What about planned error handling in your components? Tests for these?
+For anything syntax related, ANTLR’s generated lexer and parser will catch and report most errors. For the variable names of our mutable states, we have delegated most error handling (such as unbound ID errors) to the Evaluator to be done at runtime. Tests will be written alongside each of these components as they are implemented.
+
+
