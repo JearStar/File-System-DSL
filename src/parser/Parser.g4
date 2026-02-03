@@ -8,7 +8,11 @@ move: MOVE exp TO exp if? END;
 delete: DELETE TEXT if? END;
 for: FOR name IN exp statement+ END;
 if: IF condition;
-condition: ENDS_IN name | STARTS_WITH name | CONTAINS name;
+
+condition: ends | starts | contains;
+ends: ENDS_IN name;
+starts: STARTS_WITH name;
+contains: CONTAINS name;
 
 exp: pathname | name;
 pathname: SLASH | (SLASH name)+;
