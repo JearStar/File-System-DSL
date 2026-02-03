@@ -3,6 +3,7 @@ lexer grammar Lexer;
 SET: 'SET' WS* -> mode(TEXT_MODE);
 MOVE: 'MOVE' WS* -> mode(TEXT_MODE);
 TO: 'TO' WS* -> mode(TEXT_MODE);
+DELETE: 'DELETE' WS* -> mode(TEXT_MODE);
 IN: 'IN' WS* -> mode(TEXT_MODE);
 IF: 'IF';
 FOR: 'FOR' WS* -> mode(TEXT_MODE);
