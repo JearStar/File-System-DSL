@@ -162,8 +162,6 @@ We will run tests to ensure that our implementation covers edge cases. This incl
 - Using  variables in loops
 - Multiple conditions
 - Conditions within loops
-- Deleting variables
-- Deleting variables that have not been set
 - Testing variable scope
 
  
