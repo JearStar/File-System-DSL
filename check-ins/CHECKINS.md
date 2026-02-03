@@ -171,12 +171,13 @@ We will run tests to ensure that our implementation covers edge cases. This incl
 
 **Are there any major differences from the previous one? If so, what are the reasons?**
 
-We aim to focus more on people with programming knowledge, as we aim to target the tool towards administrators with background programming knowledge. Previously the demographic was just anyone, and users with no programming knowledge sometimes struggled to use the language even though they understood the tasks.
+We hope to explain ANTLR in more detail to participants to avoid confusion about ANTLR itself. This is because our participants were quite confused with how ANTLR worked and that confounded our user study (as people were more focused on ANTLR than our actual language. This will also ideally resolve confusion about how to use variables and for loops, which was another issue we faced in the first user study. 
+Finally, we’re aiming to write some light documentation to serve as an introduction to our language. This will go hand in hand with the ANTLR explanation to ensure that people are given the correct tools to actually use the language.
 
 **Make sure to find suitable users (different from the first study!)**
 
-We hope to explain ANTLR in more detail to participants to avoid confusion about ANTLR itself. This is because our participants were quite confused with how ANTLR worked and that confounded our user study (as people were more focused on ANTLR than our actual language. This will also ideally resolve confusion about how to use variables and for loops, which was another issue we faced in the first user study. 
-Finally, we’re aiming to write some light documentation to serve as an introduction to our language. This will go hand in hand with the ANTLR explanation to ensure that people are given the correct tools to actually use the language.
+We aim to focus more on people with programming knowledge, as we aim to target the tool towards administrators with background programming knowledge. Previously the demographic was just anyone, and users with no programming knowledge sometimes struggled to use the language even though they understood the tasks.
+
 
 ### Planned timeline for the remaining days.
 
