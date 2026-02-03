@@ -152,9 +152,11 @@ For anything syntax related, ANTLR’s generated lexer and parser will catch and
 - Broken down the classes we’ll need, and made introductory progress on them.
 
 **Which tests are passing, and which not?**
+
 Our tests are not passing. We are still working on our test suite though and aim to finish this soon. 
 
 **Which extra tests still need to be written/made?**
+
 We will run tests to ensure that our implementation covers edge cases. This includes (but is not limited to):
 - Nested loops
 - Using  variables in loops
@@ -163,12 +165,16 @@ We will run tests to ensure that our implementation covers edge cases. This incl
 - Deleting variables
 - Deleting variables that have not been set
 - Testing variable scope
+
+ 
 ### Plans for final user study.
 
 **Are there any major differences from the previous one? If so, what are the reasons?**
+
 We aim to focus more on people with programming knowledge, as we aim to target the tool towards administrators with background programming knowledge. Previously the demographic was just anyone, and users with no programming knowledge sometimes struggled to use the language even though they understood the tasks.
 
 **Make sure to find suitable users (different from the first study!)**
+
 We hope to explain ANTLR in more detail to participants to avoid confusion about ANTLR itself. This is because our participants were quite confused with how ANTLR worked and that confounded our user study (as people were more focused on ANTLR than our actual language. This will also ideally resolve confusion about how to use variables and for loops, which was another issue we faced in the first user study. 
 Finally, we’re aiming to write some light documentation to serve as an introduction to our language. This will go hand in hand with the ANTLR explanation to ensure that people are given the correct tools to actually use the language.
 
