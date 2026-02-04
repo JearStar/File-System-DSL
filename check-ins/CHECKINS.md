@@ -143,4 +143,51 @@ Beyond grammar-level tests, we can also create unit tests for the interpreter or
 ### What about planned error handling in your components? Tests for these?
 For anything syntax related, ANTLR’s generated lexer and parser will catch and report most errors. For the variable names of our mutable states, we have delegated most error handling (such as unbound ID errors) to the Evaluator to be done at runtime. Tests will be written alongside each of these components as they are implemented.
 
+## Check-In 4
+### Status of implementation. 
+
+**Component-wise progress**
+- Defined lexer grammar rules using ANTLR 
+- Defined parser grammar rules using ANTLR
+- Broken down the classes we’ll need, and made introductory progress on them.
+
+**Which tests are passing, and which not?**
+
+Our tests are not passing. We are still working on our test suite though and aim to finish this soon. 
+
+**Which extra tests still need to be written/made?**
+
+We will run tests to ensure that our implementation covers edge cases. This includes (but is not limited to):
+- Nested loops
+- Using  variables in loops
+- Multiple conditions
+- Conditions within loops
+- Testing variable scope
+
+ 
+### Plans for final user study.
+
+**Are there any major differences from the previous one? If so, what are the reasons?**
+
+We hope to explain ANTLR in more detail to participants to avoid confusion about ANTLR itself. This is because our participants were quite confused with how ANTLR worked and that confounded our user study (as people were more focused on ANTLR than our actual language. This will also ideally resolve confusion about how to use variables and for loops, which was another issue we faced in the first user study. 
+Finally, we’re aiming to write some light documentation to serve as an introduction to our language. This will go hand in hand with the ANTLR explanation to ensure that people are given the correct tools to actually use the language.
+
+**Make sure to find suitable users (different from the first study!)**
+
+We aim to focus more on people with programming knowledge, as we aim to target the tool towards administrators with background programming knowledge. Previously the demographic was just anyone, and users with no programming knowledge sometimes struggled to use the language even though they understood the tasks.
+
+
+### Planned timeline for the remaining days.
+
+**Plans for integration/end-to-end testing. Be sure to test for smooth error-handling (as well as expected results working). Make sure to schedule some time for bug-fixing!**
+
+We’re aiming to have our AST done by the end of this week, as it will help facilitate writing the code for all of the remaining modules. By the end of next week, we aim to have all the main functionality of the app completed.  Once the DSL is complete we intend to run end to end testing and bug fixing if necessary, and start writing documentation in preparation for our final user study. We’re aiming to create some sample files as well to complement our documentation. 
+
+Modules? (+ What parts of the project do we need to code) 
+Error checking
+Parse Tree to AST? 
+AST 
+UI? 
+
+
 

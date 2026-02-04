@@ -3,10 +3,10 @@ options { tokenVocab=Lexer; }
 
 program: statement+ EOF;
 statement: set | move | delete | for;
-set: SET name pathname END;
-move: MOVE exp TO exp if? END;
+set: SET name exp if? END;
+move: MOVE exp TO (directory | name) if? END;
 delete: DELETE exp if? END;
-for: FOR name IN exp statement+ END;
+for: FOR name IN directory statement+ END;
 if: IF condition;
 
 condition: ends | starts | contains;
@@ -14,6 +14,8 @@ ends: ENDS_IN name;
 starts: STARTS_WITH name;
 contains: CONTAINS name;
 
-exp: pathname | name;
-pathname: SLASH | (SLASH name)+;
+// filepath must end in a file. directory must be a folder.
+exp: directory | name | filepath;
+filepath: SLASH | (SLASH name)+ ;
+directory: filepath SLASH;
 name: TEXT;
