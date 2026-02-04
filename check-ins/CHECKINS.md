@@ -5,7 +5,7 @@ Our DSL is a scripting language that supports file system management operations,
 ### Some rich language features our DSL will have:
 - Variables (mutable states) to store names
 - Iteration over directories
-- Conditional filtering based on file name/metadata (such as last modified date, file size, etc.)
+- Conditional filtering based on file name
 
 ### Example snippets:
 - Delete all files greater than 10MB in fldr
