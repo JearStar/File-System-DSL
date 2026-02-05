@@ -2,15 +2,15 @@ package ast;
 
 import java.util.List;
 
-public class Pathname extends Exp {
-    private final List<Name> directories;
+public class Directory extends Exp {
+    private final List<Name> segments;
 
-    public Pathname(List<Name> directories) {
-        this.directories = directories;
+    public Directory(List<Name> segments) {
+        this.segments = segments;
     }
 
-    public List<Name> getDirectories() {
-        return directories;
+    public List<Name> getSegments() {
+        return segments;
     }
 
     @Override
