@@ -21,7 +21,7 @@ Our DSL is a scripting language that supports file system management operations,
   ```
 ### How our DSL is domain-specific:
 
-Our DSL specifically provides functionalities for file system management. Keywords will be specifically for that functionality such as DELETE, MOVE, COPY, ZIP, UNZIP, CREATE. You will be able to access file metadata such as size, extension, name, path with simple fields in dot notation (e.g. file.size) which can be used in comparison logic.
+Our DSL specifically provides functionalities for file system management. Keywords will be specifically for that functionality such as DELETE, MOVE, COPY, ZIP, UNZIP, CREATE.
 
 ### TODO:
 - Fully specify the syntax of our DSL
