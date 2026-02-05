@@ -5,7 +5,7 @@ import ast.*;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Evaluator implements TinyVarsVisitor<StringBuilder,Integer> {
+public class Evaluator implements FileManagementLangVisitor<StringBuilder,Integer> {
     // Map to store our current variable assignments
     // (note that we can only use names as keys here because we have implemented hashCode for them based on comparing the strings they contain!)
     private final Map<Name, Integer> symbolTable = new HashMap<>();

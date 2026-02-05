@@ -26,7 +26,7 @@ public class For extends Statement {
     }
 
     @Override
-    public <C, T> T accept(C context, TinyVarsVisitor<C, T> v) {
+    public <C, T> T accept(C context, FileManagementLangVisitor<C, T> v) {
         return v.visit(context, this);
     }
 }

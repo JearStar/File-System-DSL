@@ -18,7 +18,7 @@ public class Set extends Statement {
     }
 
     @Override
-    public <C,T> T accept(C context, TinyVarsVisitor<C,T> v) {
+    public <C,T> T accept(C context, FileManagementLang<C,T> v) {
         return v.visit(context, this);
     }
 }
