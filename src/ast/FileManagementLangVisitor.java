@@ -1,6 +1,6 @@
 package ast;
 
-public interface FileManagementLang<C,T> {
+public interface FileManagementLangVisitor<C,T> {
     // Recall: one visit method per concrete AST node subclass
     T visit(C context, Program p);
     T visit(C context, Name n);
