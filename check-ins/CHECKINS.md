@@ -149,7 +149,8 @@ For anything syntax related, ANTLR’s generated lexer and parser will catch and
 **Component-wise progress**
 - Defined lexer grammar rules using ANTLR 
 - Defined parser grammar rules using ANTLR
-- Broken down the classes we’ll need, and made introductory progress on them.
+- AST definition done
+- Plans for ZIP and UNZIP scrapped to reduce project complexity
 
 **Which tests are passing, and which not?**
 
