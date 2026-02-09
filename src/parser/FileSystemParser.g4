@@ -1,5 +1,5 @@
-parser grammar Parser;
-options { tokenVocab=Lexer; }
+parser grammar FileSystemParser;
+options { tokenVocab=FileSystemLexer; }
 
 program: statement+ EOF;
 statement: set | move | delete | for;

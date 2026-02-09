@@ -1,4 +1,4 @@
-lexer grammar Lexer;
+lexer grammar FileSystemLexer;
 
 SET: 'SET' WS* -> mode(TEXT_MODE);
 MOVE: 'MOVE' WS* -> mode(TEXT_MODE);
