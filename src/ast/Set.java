@@ -2,9 +2,9 @@ package ast;
 
 public class Set extends Statement {
     private final Name name;
-    private final Pathname path;
+    private final String path;
 
-    public Set(Name name, Pathname path) {
+    public Set(Name name, String path) {
         this.name = name;
         this.path = path;
     }
@@ -13,12 +13,13 @@ public class Set extends Statement {
         return name;
     }
 
-    public Pathname getPath() {
+    public String getPath() {
         return path;
     }
 
+
     @Override
-    public <C,T> T accept(C context, FileManagementLang<C,T> v) {
+    public <C, T> T accept(C context, FileManagementLangVisitor<C, T> v) {
         return v.visit(context, this);
     }
 }

@@ -14,7 +14,11 @@ public class Program extends Node{
     }
 
     @Override
-    public <C,T> T accept(C context, FileManagementLang<C,T> v) {
+    public <C,T> T accept(C context, FileManagementLangVisitor<C,T> v) {
         return v.visit(context, this);
+    }
+
+    public void evaluate() {
+        System.out.println("stub for evaluation");
     }
 }
