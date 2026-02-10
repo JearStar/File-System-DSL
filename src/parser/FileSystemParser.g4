@@ -3,7 +3,7 @@ options { tokenVocab=FileSystemLexer; }
 
 program: statement+ EOF;
 statement: set | move | delete | for;
-set: SET name exp if? END;
+set: SET name TO exp END;
 move: MOVE exp TO destination if? END;
 delete: DELETE exp if? END;
 for: FOR name IN directory statement+ END;
