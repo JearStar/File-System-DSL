@@ -2,16 +2,16 @@ package ast;
 
 public class Move extends Statement {
     private final Exp src;
-    private final Exp dst;
+    private final Destination dst;
     private final Condition cond;
 
-    public Move(Exp src, Exp dst) {
+    public Move(Exp src, Destination dst) {
         this.src = src;
         this.dst = dst;
         this.cond = null;
     }
 
-    public Move(Exp src, Exp dst, Condition cond) {
+    public Move(Exp src, Destination dst, Condition cond) {
         this.src = src;
         this.dst = dst;
         this.cond = cond;
@@ -21,7 +21,7 @@ public class Move extends Statement {
         return src;
     }
 
-    public Exp getDst() {
+    public Destination getDst() {
         return dst;
     }
 

@@ -1,28 +1,21 @@
 package ast;
 
 public class Delete extends Statement {
-    private final Exp src;
-    private final Exp dst;
+    private final Exp exp;
     private final Condition cond;
 
-    public Delete(Exp src, Exp dst) {
-        this.src = src;
-        this.dst = dst;
+    public Delete(Exp exp) {
+        this.exp = exp;
         this.cond = null;
     }
 
-    public Delete(Exp src, Exp dst, Condition cond) {
-        this.src = src;
-        this.dst = dst;
+    public Delete(Exp exp, Condition cond) {
+        this.exp = exp;
         this.cond = cond;
     }
 
-    public Exp getSrc() {
-        return src;
-    }
-
-    public Exp getDst() {
-        return dst;
+    public Exp getExp() {
+        return exp;
     }
 
     public Condition getCond() {
