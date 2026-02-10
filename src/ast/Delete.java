@@ -26,4 +26,5 @@ public class Delete extends Statement {
     public <C,T> T accept(C context, FileManagementLangVisitor<C,T> v) {
         return v.visit(context, this);
     }
+
 }
