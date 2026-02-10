@@ -26,7 +26,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
 
 
     @Override
-    public Object visit(StringBuilder errors, Program p) {
+    public void visit(StringBuilder errors, Program p) {
         for (Statement s : p.getStatements()) {
             s.accept(errors, this);
             if (errors.length() > 0) {
