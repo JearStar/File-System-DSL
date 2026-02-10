@@ -1,0 +1,118 @@
+package parser;
+
+import ast.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
+    @Override
+    public Program visitProgram(FileSystemParser.ProgramContext ctx) {
+        List<Statement> statements = new ArrayList<>();
+        for(FileSystemParser.StatementContext s : ctx.statement()) {
+            statements.add((Statement) s.accept(this));
+            //statements.add(this.visitStatement(s)); // this would avoid the cast, but technically doesn't follow the Visitor pattern (e.g. suppose Statement got extra subclasses later...). The reason it's not actually too bad here is that ANTLR doesn't actually generate a complex class hierarchy for nodes..
+        }
+        return new Program(statements);
+    }
+
+    @Override
+    public Statement visitStatement(FileSystemParser.StatementContext ctx) {
+        return (Statement) visitChildren(ctx);
+    }
+
+    @Override
+    public Set visitSet(FileSystemParser.SetContext ctx) {
+        return new Set((Name) ctx.name().accept(this), (Exp) ctx.exp().accept(this));
+    }
+
+    @Override
+    public Move visitMove(FileSystemParser.MoveContext ctx) {
+        if (ctx.if_() != null) {
+            return new Move(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this),
+                    (Condition) ctx.if_().accept(this));
+        } else {
+            return new Move(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this));
+        }
+    }
+
+    @Override
+    public Delete visitDelete(FileSystemParser.DeleteContext ctx) {
+        if (ctx.if_() != null) {
+            return new Delete(
+                    (Exp) ctx.exp().accept(this),
+                    (Condition) ctx.if_().accept(this));
+        } else {
+            return new Delete((Exp) ctx.exp().accept(this));
+        }
+    }
+
+    @Override
+    public For visitFor(FileSystemParser.ForContext ctx) {
+        List<Statement> statements = ctx
+                .statement()
+                .stream()
+                .map(statementCtx -> (Statement) statementCtx.accept(this))
+                .toList();
+        return new For(
+                (Name) ctx.name().accept(this),
+                (Directory) ctx.directory().accept(this),
+                statements);
+    }
+
+    @Override
+    public Condition visitCondition(FileSystemParser.ConditionContext ctx) {
+        return (Condition) visitChildren(ctx);
+    }
+
+    @Override
+    public EndsIn visitEnds(FileSystemParser.EndsContext ctx) {
+        return new EndsIn((Name) ctx.name().accept(this));
+    }
+
+    @Override
+    public StartsWith visitStarts(FileSystemParser.StartsContext ctx) {
+        return new StartsWith((Name) ctx.name().accept(this));
+    }
+
+    @Override
+    public Contains visitContains(FileSystemParser.ContainsContext ctx) {
+        return new Contains((Name) ctx.name().accept(this));
+    }
+
+    @Override
+    public Exp visitExp(FileSystemParser.ExpContext ctx) {
+        return (Exp) visitChildren(ctx);
+    }
+
+    @Override
+    public Filepath visitFilepath(FileSystemParser.FilepathContext ctx) {
+        List<Name> segments = ctx
+                .name()
+                .stream()
+                .map(nameCtx -> (Name) nameCtx.accept(this))
+                .toList();
+        Name filename = segments.removeLast();
+        return new Filepath(segments, filename);
+    }
+
+    @Override
+    public Directory visitDirectory(FileSystemParser.DirectoryContext ctx) {
+        List<Name> segments = ctx
+                .filepath()
+                .name()
+                .stream()
+                .map(nameCtx -> (Name) nameCtx.accept(this))
+                .toList();
+        return new Directory(segments);
+    }
+
+    @Override
+    public Name visitName(FileSystemParser.NameContext ctx) {
+        return new Name(ctx.TEXT().getText());
+    }
+}
