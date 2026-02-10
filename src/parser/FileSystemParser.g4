@@ -4,7 +4,7 @@ options { tokenVocab=FileSystemLexer; }
 program: statement+ EOF;
 statement: set | move | delete | for;
 set: SET name exp if? END;
-move: MOVE exp TO (directory | name) if? END;
+move: MOVE exp TO destination if? END;
 delete: DELETE exp if? END;
 for: FOR name IN directory statement+ END;
 if: IF condition;
@@ -18,4 +18,5 @@ contains: CONTAINS name;
 exp: directory | name | filepath;
 filepath: (SLASH name)+;
 directory: SLASH | filepath SLASH;
+destination: directory | name;
 name: TEXT;
