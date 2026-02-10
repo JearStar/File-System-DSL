@@ -4,7 +4,7 @@ import ast.Program;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.TokenStream;
+import org.antlr.v4.runtime.Token;
 
 import parser.FileSystemLexer;
 import parser.FileSystemParser;
@@ -39,27 +39,15 @@ public class Main {
 
         try {
             // 2. Create lexer
-            FileSystemLexer lexer =
-                    new FileSystemLexer(CharStreams.fromString(source.toString()));
+            FileSystemLexer lexer = new FileSystemLexer(CharStreams.fromString(source.toString()));
 
             // 3. Token stream
-            TokenStream tokens = new CommonTokenStream(lexer);
-//            CommonTokenStream tokens = new CommonTokenStream(lexer);
-//            tokens.fill();
-//
-//            for (Token token : tokens.getTokens()) {
-//                System.out.println(token.getText());
-//            }
-//
-//
-//
-//            tokens.fill();
-//
-//            for (org.antlr.v4.runtime.Token token : tokens.getTokens()) {
-//                System.out.println(token.getText());
-//            }
+            CommonTokenStream tokens = new CommonTokenStream(lexer);
+            tokens.fill();
 
-
+            for (Token token : tokens.getTokens()) {
+                System.out.println(token.getText());
+            }
 
             System.out.println("Done tokenizing");
 
