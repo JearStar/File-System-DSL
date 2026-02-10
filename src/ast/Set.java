@@ -2,9 +2,9 @@ package ast;
 
 public class Set extends Statement {
     private final Name name;
-    private final String path;
+    private final Filepath path;
 
-    public Set(Name name, String path) {
+    public Set(Name name, Filepath path) {
         this.name = name;
         this.path = path;
     }
@@ -13,7 +13,7 @@ public class Set extends Statement {
         return name;
     }
 
-    public String getPath() {
+    public Filepath getPath() {
         return path;
     }
 
