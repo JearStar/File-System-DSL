@@ -38,7 +38,11 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
 
     @Override
     public Integer visit(StringBuilder errors, Name n) {
-        // TODO
+        if (!symbolTable.containsKey(n)) {
+            errors.append("Undefined name: ")
+                    .append(n)
+                    .append("\n");
+        }
         return null;
     }
 
@@ -57,7 +61,20 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
 
     @Override
     public Integer visit(StringBuilder errors, Set s) {
-        // TODO
+        Path value;
+
+        if (s.getExp() instanceof Path p) {
+            value = p;
+        } else if (s.getExp() instanceof Name n) {
+            value = symbolTable.get(n);
+        } else {
+            errors.append("Invalid expression in SET: ")
+                    .append(s.getExp())
+                    .append("\n");
+            return null;
+        }
+
+        symbolTable.put(s.getName(), value);
         return null;
     }
 
