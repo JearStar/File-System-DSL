@@ -190,5 +190,19 @@ Parse Tree to AST?
 AST 
 UI? 
 
+## Check-In 5
+### Status of user study (should be completed this week at the latest)
 
+We are planning to complete the second user study on Thursday. We are hoping to see improvement in the understanding of our language and have participants be able to complete the tasks more easily now that we’ve reworked some part of our DSL.
 
+### Are there any last changes to your design, implementation or tests? What will these improvements enable?
+
+There is nothing of note, but we had some minor ANTLR syntax changes to make things a bit easier for us to implement; for example, we removed the optional if statement for SET because we thought it didn’t make sense to conditionally set a variable in our language (i.e if we want to explicitly declare a variable we wouldn’t have an if condition for this because we know we want to declare it).
+
+### Plans for final video (possible draft version).
+
+Matthew will create the final video. The plan is to show off each of the features and then have a couple of sample scripts run that can do cool things in our languages, like moving bulk files around and deleting files based on their suffixes.
+
+### Planned timeline for the remaining days.
+
+In the remaining days, we will put some finishing touches on the evaluator and keep testing for bugs. We aim to also work on some documentation once the project is fully complete and clean up the code/refactor as needed. 
