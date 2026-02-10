@@ -98,7 +98,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
     }
 
 
-    public Map<Name, Integer> getSymbolTable() {
+    public Map<Name, Path> getSymbolTable() {
         return symbolTable;
     }
 }
