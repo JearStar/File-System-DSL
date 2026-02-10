@@ -2,7 +2,7 @@ package ast;
 
 import java.util.Objects;
 
-public class Name extends Exp {
+public class Name extends Destination {
     private final String text;
 
     public Name(String text) {

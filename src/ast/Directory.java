@@ -2,7 +2,7 @@ package ast;
 
 import java.util.List;
 
-public class Directory extends Exp {
+public class Directory extends Destination {
     private final List<Name> segments;
 
     public Directory(List<Name> segments) {
