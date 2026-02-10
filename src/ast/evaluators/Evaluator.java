@@ -26,7 +26,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
 
 
     @Override
-    public void visit(StringBuilder errors, Program p) {
+    public Integer visit(StringBuilder errors, Program p) {
         for (Statement s : p.getStatements()) {
             s.accept(errors, this);
             if (errors.length() > 0) {
@@ -70,6 +70,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
     @Override
     public Integer visit(StringBuilder errors, Delete d) {
         // TODO
+        return null;
     }
 
 
