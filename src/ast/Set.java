@@ -2,19 +2,19 @@ package ast;
 
 public class Set extends Statement {
     private final Name name;
-    private final Filepath path;
+    private final Exp exp;
 
-    public Set(Name name, Filepath path) {
+    public Set(Name name, Exp exp) {
         this.name = name;
-        this.path = path;
+        this.exp = exp;
     }
 
     public Name getName() {
         return name;
     }
 
-    public Filepath getPath() {
-        return path;
+    public Exp getExp() {
+        return exp;
     }
 
 
