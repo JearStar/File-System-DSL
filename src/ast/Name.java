@@ -14,11 +14,6 @@ public class Name extends Destination {
     }
 
     @Override
-    public String toString() {
-        return getText();
-    }
-
-    @Override
     public <C,T> T accept(C context, FileManagementLangVisitor<C,T> v) {
         return v.visit(context, this);
     }
