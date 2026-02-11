@@ -1,5 +1,7 @@
 package ast;
 
+import java.util.Objects;
+
 public class Delete extends Statement {
     private final Exp exp;
     private final Condition cond;
@@ -27,4 +29,10 @@ public class Delete extends Statement {
         return v.visit(context, this);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Delete delete)) return false;
+        return Objects.equals(getExp(), delete.getExp())
+                && Objects.equals(getCond(), delete.getCond());
+    }
 }

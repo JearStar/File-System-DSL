@@ -1,5 +1,7 @@
 package ast;
 
+import java.util.Objects;
+
 public class EndsIn extends Condition {
     private final Name name;
 
@@ -14,5 +16,11 @@ public class EndsIn extends Condition {
     @Override
     public <C,T> T accept(C context, FileManagementLangVisitor<C,T> v) {
         return v.visit(context, this);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EndsIn endsIn)) return false;
+        return Objects.equals(getName(), endsIn.getName());
     }
 }

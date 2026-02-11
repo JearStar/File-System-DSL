@@ -1,6 +1,7 @@
 package ast;
 
 import java.util.List;
+import java.util.Objects;
 
 public class Directory extends Destination {
     private final List<Name> segments;
@@ -21,5 +22,11 @@ public class Directory extends Destination {
     @Override
     public String toString() {
         return "TODO";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Directory directory)) return false;
+        return Objects.equals(getSegments(), directory.getSegments());
     }
 }

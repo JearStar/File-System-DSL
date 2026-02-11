@@ -1,6 +1,7 @@
 package ast;
 
 import java.util.List;
+import java.util.Objects;
 
 public class Filepath extends Exp {
     private final List<Name> segments;
@@ -25,7 +26,9 @@ public class Filepath extends Exp {
     }
 
     @Override
-    public String toString() {
-        return "TODO";
+    public boolean equals(Object o) {
+        if (!(o instanceof Filepath filepath)) return false;
+        return Objects.equals(getSegments(), filepath.getSegments())
+                && Objects.equals(getFilename(), filepath.getFilename());
     }
 }

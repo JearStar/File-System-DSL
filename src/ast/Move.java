@@ -1,5 +1,7 @@
 package ast;
 
+import java.util.Objects;
+
 public class Move extends Statement {
     private final Exp src;
     private final Destination dst;
@@ -32,5 +34,13 @@ public class Move extends Statement {
     @Override
     public <C,T> T accept(C context, FileManagementLangVisitor<C,T> v) {
         return v.visit(context, this);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Move move)) return false;
+        return Objects.equals(getSrc(), move.getSrc())
+                && Objects.equals(getDst(), move.getDst())
+                && Objects.equals(getCond(), move.getCond());
     }
 }
