@@ -6,6 +6,10 @@ import java.util.Objects;
 public class Directory extends Destination {
     private final List<Name> segments;
 
+    public Directory() {
+        this.segments = List.of();
+    }
+
     public Directory(List<Name> segments) {
         this.segments = segments;
     }

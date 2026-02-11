@@ -96,12 +96,15 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
                 .stream()
                 .map(nameCtx -> (Name) nameCtx.accept(this))
                 .toList();
-        Name filename = segments.removeLast();
-        return new Filepath(segments, filename);
+        Name filename = segments.get(segments.size()-1);
+        return new Filepath(segments.subList(0, segments.size()-1), filename);
     }
 
     @Override
     public Directory visitDirectory(FileSystemParser.DirectoryContext ctx) {
+        if (ctx.filepath() == null) {
+            return new Directory();
+        }
         List<Name> segments = ctx
                 .filepath()
                 .name()

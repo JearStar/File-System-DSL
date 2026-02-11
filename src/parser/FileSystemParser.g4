@@ -17,6 +17,6 @@ contains: CONTAINS name;
 // filepath must end in a file. directory must be a folder.
 exp: directory | name | filepath;
 filepath: (SLASH name)+;
-directory: SLASH | filepath SLASH;
+directory: SLASH | (filepath SLASH);
 destination: directory | name;
 name: NAME;

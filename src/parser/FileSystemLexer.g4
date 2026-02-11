@@ -12,7 +12,7 @@ WS : [\r\n\t ] -> channel(HIDDEN);
 // Mode specifically for tokenizing variable names and path names
 mode EXP_MODE;
 SLASH: '/';
-NAME: [A-Za-z0-9]+;
+NAME: [A-Za-z0-9.]+;
 IN: 'IN';
 IF: 'IF';
 ENDS_IN: 'ENDS_IN';
