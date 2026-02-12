@@ -10,7 +10,9 @@ import java.util.Map;
 public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolean> {
     // Map to store our current variable assignments
     // (note that we can only use names as keys here because we have implemented hashCode for them based on comparing the strings they contain!)
-    private final Map<Name, Path> symbolTable = new HashMap<>();
+    private final Map<Name, Filepath> fileTable = new HashMap<>();
+    private final Map<Name, Directory> directoryTable = new HashMap<>();
+
 
     // mock path
     private final Path root;
@@ -27,7 +29,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
     public Boolean visit(StringBuilder errors, Program p) {
         for (Statement s : p.getStatements()) {
             s.accept(errors, this);
-            if (errors.length() > 0) {
+            if (!errors.isEmpty()) {
                 break;
             }
         }
@@ -36,12 +38,14 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
 
     @Override
     public Boolean visit(StringBuilder errors, Name n) {
-        if (!symbolTable.containsKey(n)) {
-            errors.append("Undefined name: ")
-                    .append(n)
-                    .append("\n");
+        if (fileTable.containsKey(n) || directoryTable.containsKey(n)) {
+            return true;
         }
-        return null;
+        errors.append("Undefined variable: ")
+                .append(n)
+                .append("\n");
+
+        return false;
     }
 
     @Override
@@ -71,21 +75,44 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
 
     @Override
     public Boolean visit(StringBuilder errors, Set s) {
-        Path value;
 
-        if (s.getExp() instanceof Path p) {
-            value = p;
-        } else if (s.getExp() instanceof Name n) {
-            value = symbolTable.get(n);
-        } else {
+        Object value = null;
+
+        if (s.getExp() instanceof Filepath fp) {
+            value = fp;
+        }
+        else if (s.getExp() instanceof Directory dir) {
+            value = dir;
+        }
+        else if (s.getExp() instanceof Name n) {
+            if (fileTable.containsKey(n)) {
+                value = fileTable.get(n);
+            }
+            else if (directoryTable.containsKey(n)) {
+                value = directoryTable.get(n);
+            }
+            else {
+                errors.append("Undefined variable: ")
+                        .append(n)
+                        .append("\n");
+                return false;
+            }
+        }
+        else {
             errors.append("Invalid expression in SET: ")
                     .append(s.getExp())
                     .append("\n");
-            return null;
+            return false;
         }
 
-        symbolTable.put(s.getName(), value);
-        return null;
+        // Store in the correct table
+        if (value instanceof Filepath fp) {
+            fileTable.put(s.getName(), fp);
+        }
+        else if (value instanceof Directory dir) {
+            directoryTable.put(s.getName(), dir);
+        }
+        return true;
     }
 
     @Override
@@ -136,8 +163,11 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
         return null;
     }
 
-
-    public Map<Name, Path> getSymbolTable() {
-        return symbolTable;
+    public Map<Name, Directory> getDirectoryTable() {
+        return directoryTable;
     }
+    public Map<Name, Filepath> getFileTable() {
+        return fileTable;
+    }
+
 }
