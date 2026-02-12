@@ -75,9 +75,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
 
     @Override
     public Boolean visit(StringBuilder errors, Set s) {
-
-        Object value = null;
-
+        Object value;
         if (s.getExp() instanceof Filepath fp) {
             value = fp;
         }
@@ -85,14 +83,13 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
             value = dir;
         }
         else if (s.getExp() instanceof Name n) {
-            if (fileTable.containsKey(n)) {
-                value = fileTable.get(n);
-            }
-            else if (directoryTable.containsKey(n)) {
+            //Check if the variable name is in the fileTable or directoryTable
+            value = fileTable.get(n);
+            if (value == null) {
                 value = directoryTable.get(n);
             }
-            else {
-                errors.append("Undefined variable: ")
+            if (value == null) {
+                errors.append("Tried setting variable to an undefined variable: ")
                         .append(n)
                         .append("\n");
                 return false;
@@ -105,15 +102,23 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
             return false;
         }
 
-        // Store in the correct table
+        Name target = s.getName();
+
+        // Remove the variable from the tables, if they exist already
+        fileTable.remove(target);
+        directoryTable.remove(target);
+
+        // Store value
         if (value instanceof Filepath fp) {
-            fileTable.put(s.getName(), fp);
+            fileTable.put(target, fp);
         }
-        else if (value instanceof Directory dir) {
-            directoryTable.put(s.getName(), dir);
+        else {
+            directoryTable.put(target, (Directory) value);
         }
+
         return true;
     }
+
 
     @Override
     public Boolean visit(StringBuilder errors, Move m) {
