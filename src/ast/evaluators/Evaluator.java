@@ -2,14 +2,12 @@ package ast.evaluators;
 
 import ast.*;
 
-import java.io.IOException;
 import java.nio.file.*;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashMap;
 import java.util.Map;
 
 
-public class Evaluator implements FileManagementLangVisitor<StringBuilder,Integer> {
+public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolean> {
     // Map to store our current variable assignments
     // (note that we can only use names as keys here because we have implemented hashCode for them based on comparing the strings they contain!)
     private final Map<Name, Path> symbolTable = new HashMap<>();
@@ -26,7 +24,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
 
 
     @Override
-    public Integer visit(StringBuilder errors, Program p) {
+    public Boolean visit(StringBuilder errors, Program p) {
         for (Statement s : p.getStatements()) {
             s.accept(errors, this);
             if (errors.length() > 0) {
@@ -37,7 +35,7 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
     }
 
     @Override
-    public Integer visit(StringBuilder errors, Name n) {
+    public Boolean visit(StringBuilder errors, Name n) {
         if (!symbolTable.containsKey(n)) {
             errors.append("Undefined name: ")
                     .append(n)
@@ -47,20 +45,32 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
     }
 
     @Override
-    public Integer visit(StringBuilder errors, Filepath f) {
-        // TODO
-        return null;
+    public Boolean visit(StringBuilder errors, Filepath f) {
+        Path path = Paths.get(f.getPath());
+        if (Files.exists(path) && Files.isRegularFile(path)) {
+            System.out.println("Valid file path: " + path);
+            return true;
+        } else {
+            errors.append("Invalid file path: ").append(path).append("\n");
+            return false;
+        }
     }
 
     @Override
-    public Integer visit(StringBuilder errors, Directory d) {
-        // TODO
-        return null;
+    public Boolean visit(StringBuilder errors, Directory d) {
+        Path path = Paths.get(d.getPath());
+        if (Files.exists(path) && Files.isDirectory(path)) {
+            System.out.println("Valid directory path: " + path);
+            return true;
+        } else {
+            errors.append("Invalid directory path: ").append(path).append("\n");
+            return false;
+        }
     }
 
 
     @Override
-    public Integer visit(StringBuilder errors, Set s) {
+    public Boolean visit(StringBuilder errors, Set s) {
         Path value;
 
         if (s.getExp() instanceof Path p) {
@@ -79,38 +89,49 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Intege
     }
 
     @Override
-    public Integer visit(StringBuilder errors, Move m) {
+    public Boolean visit(StringBuilder errors, Move m) {
+        if (m.getSrc() == null) {
+            errors.append("Src is null in move\n");
+            return false;
+        }
+        if (m.getDst() == null) {
+            errors.append("Dst is null in move\n");
+            return false;
+        }
+        // check src and dst
+        if (!m.getSrc().accept(errors, this)) return false;
+        if (!m.getDst().accept(errors, this)) return false;
+
+        return null;
+    }
+
+    @Override
+    public Boolean visit(StringBuilder errors, Delete d) {
+        // TODO
+        return null;
+    }
+
+
+    @Override
+    public Boolean visit(StringBuilder errors, For f) {
         // TODO
         return null;
     }
 
     @Override
-    public Integer visit(StringBuilder errors, Delete d) {
-        // TODO
-        return null;
-    }
+    public Boolean visit(StringBuilder errors, Contains c) {
 
-
-    @Override
-    public Integer visit(StringBuilder errors, For f) {
-        // TODO
         return null;
     }
 
     @Override
-    public Integer visit(StringBuilder errors, Contains c) {
+    public Boolean visit(StringBuilder errors, StartsWith s) {
         // TODO
         return null;
     }
 
     @Override
-    public Integer visit(StringBuilder errors, StartsWith s) {
-        // TODO
-        return null;
-    }
-
-    @Override
-    public Integer visit(StringBuilder errors, EndsIn e) {
+    public Boolean visit(StringBuilder errors, EndsIn e) {
         // TODO
         return null;
     }
