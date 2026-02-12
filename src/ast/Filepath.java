@@ -1,23 +1,16 @@
 package ast;
 
-import java.util.List;
 import java.util.Objects;
 
-public class Filepath extends Exp {
-    private final List<Name> segments;
-    private final Name filename;
+public class Filepath extends Destination {
+    private final String path;
 
-    public Filepath(List<Name> segments, Name filename) {
-        this.segments = segments;
-        this.filename = filename;
+    public Filepath(String path) {
+        this.path = path;
     }
 
-    public List<Name> getSegments() {
-        return segments;
-    }
-
-    public Name getFilename() {
-        return filename;
+    public String getPath() {
+        return path;
     }
 
     @Override
@@ -27,8 +20,7 @@ public class Filepath extends Exp {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Filepath filepath)) return false;
-        return Objects.equals(getSegments(), filepath.getSegments())
-                && Objects.equals(getFilename(), filepath.getFilename());
+        if (!(o instanceof Filepath directory)) return false;
+        return Objects.equals(getPath(), directory.getPath());
     }
 }

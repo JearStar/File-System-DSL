@@ -3,20 +3,21 @@ options { tokenVocab=FileSystemLexer; }
 
 program: statement+ EOF;
 statement: set | move | delete | for;
-set: SET name exp SEMICOLON;
+set: SET varname exp SEMICOLON;
 move: MOVE exp destination if? SEMICOLON;
 delete: DELETE exp if? SEMICOLON;
-for: FOR name IN directory statement+ END;
+for: FOR varname IN directory statement+ END;
 
 if: IF condition;
 condition: ends | starts | contains;
 ends: ENDS_IN name;
 starts: STARTS_WITH name;
 contains: CONTAINS name;
+name: NAME;
 
 // filepath must end in a file. directory must be a folder.
-exp: directory | name | filepath;
-filepath: (SLASH name)+;
-directory: SLASH | (filepath SLASH);
-destination: directory | name;
-name: NAME;
+exp: filepath | destination;
+destination: directory | varname;
+filepath: FILE PATH;
+directory: DIR PATH;
+varname: VAR VARNAME;

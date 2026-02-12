@@ -23,7 +23,7 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
 
     @Override
     public Set visitSet(FileSystemParser.SetContext ctx) {
-        return new Set((Name) ctx.name().accept(this), (Exp) ctx.exp().accept(this));
+        return new Set((Name) ctx.varname().accept(this), (Exp) ctx.exp().accept(this));
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
                 .map(statementCtx -> (Statement) statementCtx.accept(this))
                 .toList();
         return new For(
-                (Name) ctx.name().accept(this),
+                (Name) ctx.varname().accept(this),
                 (Directory) ctx.directory().accept(this),
                 statements);
     }
@@ -91,31 +91,21 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
 
     @Override
     public Filepath visitFilepath(FileSystemParser.FilepathContext ctx) {
-        List<Name> segments = ctx
-                .name()
-                .stream()
-                .map(nameCtx -> (Name) nameCtx.accept(this))
-                .toList();
-        Name filename = segments.get(segments.size()-1);
-        return new Filepath(segments.subList(0, segments.size()-1), filename);
+        return new Filepath(ctx.PATH().getText());
     }
 
     @Override
     public Directory visitDirectory(FileSystemParser.DirectoryContext ctx) {
-        if (ctx.filepath() == null) {
-            return new Directory();
-        }
-        List<Name> segments = ctx
-                .filepath()
-                .name()
-                .stream()
-                .map(nameCtx -> (Name) nameCtx.accept(this))
-                .toList();
-        return new Directory(segments);
+        return new Directory(ctx.PATH().getText());
     }
 
     @Override
     public Name visitName(FileSystemParser.NameContext ctx) {
         return new Name(ctx.NAME().getText());
+    }
+
+    @Override
+    public Name visitVarname(FileSystemParser.VarnameContext ctx) {
+        return new Name(ctx.VARNAME().getText());
     }
 }
