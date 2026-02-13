@@ -6,7 +6,7 @@ statement: set | move | delete | for;
 set: SET varname exp SEMICOLON;
 move: MOVE exp destination if? SEMICOLON;
 delete: DELETE exp if? SEMICOLON;
-for: FOR varname IN directory statement+ END;
+for: FOR varname IN destination statement+ END;
 
 if: IF condition;
 condition: ends | starts | contains;

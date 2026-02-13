@@ -108,4 +108,9 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
     public Name visitVarname(FileSystemParser.VarnameContext ctx) {
         return new Name(ctx.VARNAME().getText());
     }
+
+    @Override
+    public Destination visitDestination(FileSystemParser.DestinationContext ctx) {
+        return (Destination) visitChildren(ctx);
+    }
 }

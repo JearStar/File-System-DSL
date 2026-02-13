@@ -5,10 +5,10 @@ import java.util.Objects;
 
 public class For extends Statement {
     private final Name item;
-    private final Exp range;
+    private final Destination range;
     private final List<Statement> statements;
 
-    public For(Name item, Exp range, List<Statement> statements) {
+    public For(Name item, Destination range, List<Statement> statements) {
         this.item = item;
         this.range = range;
         this.statements = statements;
