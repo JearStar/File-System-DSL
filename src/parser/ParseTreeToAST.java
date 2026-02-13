@@ -60,7 +60,7 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
                 .toList();
         return new For(
                 (Name) ctx.varname().accept(this),
-                (Directory) ctx.directory().accept(this),
+                (Destination) ctx.destination().accept(this),
                 statements);
     }
 
