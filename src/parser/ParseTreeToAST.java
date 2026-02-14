@@ -91,12 +91,12 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
 
     @Override
     public Filepath visitFilepath(FileSystemParser.FilepathContext ctx) {
-        return new Filepath(ctx.PATH().getText());
+        return new Filepath(((Name) ctx.name().accept(this)).getText());
     }
 
     @Override
     public Directory visitDirectory(FileSystemParser.DirectoryContext ctx) {
-        return new Directory(ctx.PATH().getText());
+        return new Directory(((Name) ctx.name().accept(this)).getText());
     }
 
     @Override

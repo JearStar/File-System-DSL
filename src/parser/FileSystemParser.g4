@@ -13,11 +13,11 @@ condition: ends | starts | contains;
 ends: ENDS_IN name;
 starts: STARTS_WITH name;
 contains: CONTAINS name;
-name: NAME;
 
 // filepath must end in a file. directory must be a folder.
 exp: filepath | destination;
 destination: directory | varname;
-filepath: FILE PATH;
-directory: DIR PATH;
+filepath: FILE name;
+directory: DIR name;
 varname: VAR VARNAME;
+name: NAME;
