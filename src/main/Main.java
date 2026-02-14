@@ -2,12 +2,15 @@ package main;
 
 import ast.Program;
 
+import ast.evaluators.EvalContext;
+import ast.evaluators.Evaluator;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 
 import parser.FileSystemLexer;
 import parser.FileSystemParser;
+import parser.ParseTreeToAST;
 
 //import parser.ParseToASTVisitor;
 
@@ -52,16 +55,20 @@ public class Main {
 
             // 4. Parser
             FileSystemParser parser = new FileSystemParser(tokens);
+            // 5. Parse + build AST
+            ParseTreeToAST visitor = new ParseTreeToAST();
+            Program parsedProgram =
+                    visitor.visitProgram(parser.program());
 
-//            // 5. Parse + build AST WE DON'T HAVE ANY OF THIS YET
-//            ParseToASTVisitor visitor = new ParseToASTVisitor();
-//            Program program =
-//                    (Program) parser.program().accept(visitor);
-//
-//            System.out.println("Done parsing");
-//
-//            // 6. Execute / evaluate
-//            program.evaluate();
+            System.out.println("Done parsing");
+
+            // 6. Execute / evaluate
+            StringBuilder s = new StringBuilder();
+            EvalContext c = new EvalContext(s);
+            Evaluator e = new Evaluator();
+
+            parsedProgram.accept(c, e);
+
 
             System.out.println("Done execution");
 

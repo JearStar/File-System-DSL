@@ -19,10 +19,6 @@ public class Program extends Node {
         return v.visit(context, this);
     }
 
-    public void evaluate() {
-        System.out.println("stub for evaluation");
-    }
-
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Program program)) return false;
