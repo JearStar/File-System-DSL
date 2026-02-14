@@ -2,34 +2,23 @@ package ast.evaluators;
 
 import ast.*;
 
+import java.io.IOException;
 import java.nio.file.*;
 import java.util.HashMap;
 import java.util.Map;
 
 
-public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolean> {
+public class Evaluator implements FileManagementLangVisitor<EvalContext,String> {
     // Map to store our current variable assignments
     // (note that we can only use names as keys here because we have implemented hashCode for them based on comparing the strings they contain!)
     private final Map<Name, Filepath> fileTable = new HashMap<>();
     private final Map<Name, Directory> directoryTable = new HashMap<>();
 
-
-    // mock path
-    private final Path root;
-
-    // For evaluating IF conditions against a filename
-    private String conditionCandidate = null;
-
-    public Evaluator(Path root) {
-        this.root = root.toAbsolutePath().normalize();
-    }
-
-
     @Override
-    public Boolean visit(StringBuilder errors, Program p) {
+    public String visit(EvalContext context, Program p) {
         for (Statement s : p.getStatements()) {
-            s.accept(errors, this);
-            if (!errors.isEmpty()) {
+            s.accept(context, this);
+            if (!context.errors.isEmpty()) {
                 break;
             }
         }
@@ -37,44 +26,49 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, Name n) {
-        if (fileTable.containsKey(n) || directoryTable.containsKey(n)) {
-            return true;
-        }
-        errors.append("Undefined variable: ")
+    public String visit(EvalContext context, Name n) {
+        if (fileTable.containsKey(n)) return fileTable.get(n).getPath();
+        if (directoryTable.containsKey(n)) return directoryTable.get(n).getPath();
+        context.errors.append("Undefined variable: ")
                 .append(n)
                 .append("\n");
 
-        return false;
+        return null;
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, Filepath f) {
+    public String visit(EvalContext context, Filepath f) {
         Path path = Paths.get(f.getPath());
-        if (Files.exists(path) && Files.isRegularFile(path)) {
-            System.out.println("Valid file path: " + path);
-            return true;
-        } else {
-            errors.append("Invalid file path: ").append(path).append("\n");
-            return false;
+        if (!Files.exists(path)) {
+            context.errors.append("File does not exist: ").append(path).append("\n");
+            return null;
         }
+        if (!Files.isRegularFile(path)) {
+            context.errors.append(path).append(" is not a file").append("\n");
+            return null;
+        }
+        System.out.println("Valid file path: " + path);
+        return f.getPath();
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, Directory d) {
+    public String visit(EvalContext context, Directory d) {
         Path path = Paths.get(d.getPath());
-        if (Files.exists(path) && Files.isDirectory(path)) {
-            System.out.println("Valid directory path: " + path);
-            return true;
-        } else {
-            errors.append("Invalid directory path: ").append(path).append("\n");
-            return false;
+        if (!Files.exists(path)) {
+            context.errors.append("Directory does not exist: ").append(path).append("\n");
+            return null;
         }
+        if (!Files.isDirectory(path)) {
+            context.errors.append(path).append(" is not a directory").append("\n");
+            return null;
+        }
+        System.out.println("Valid directory path: " + path);
+        return d.getPath();
     }
 
 
     @Override
-    public Boolean visit(StringBuilder errors, Set s) {
+    public String visit(EvalContext context, Set s) {
         Object value;
         if (s.getExp() instanceof Filepath fp) {
             value = fp;
@@ -89,17 +83,17 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
                 value = directoryTable.get(n);
             }
             if (value == null) {
-                errors.append("Tried setting variable to an undefined variable: ")
+                context.errors.append("Tried setting variable to an undefined variable: ")
                         .append(n)
                         .append("\n");
-                return false;
+                return null;
             }
         }
         else {
-            errors.append("Invalid expression in SET: ")
+            context.errors.append("Invalid expression in SET: ")
                     .append(s.getExp())
                     .append("\n");
-            return false;
+            return null;
         }
 
         Name target = s.getName();
@@ -116,55 +110,144 @@ public class Evaluator implements FileManagementLangVisitor<StringBuilder,Boolea
             directoryTable.put(target, (Directory) value);
         }
 
-        return true;
+        return null;
     }
 
 
     @Override
-    public Boolean visit(StringBuilder errors, Move m) {
+    public String visit(EvalContext context, Move m) {
         if (m.getSrc() == null) {
-            errors.append("Src is null in move\n");
-            return false;
+            context.errors.append("Src is null in move\n");
+            return null;
         }
         if (m.getDst() == null) {
-            errors.append("Dst is null in move\n");
-            return false;
+            context.errors.append("Dst is null in move\n");
+            return null;
         }
         // check src and dst
-        if (!m.getSrc().accept(errors, this)) return false;
-        if (!m.getDst().accept(errors, this)) return false;
+        String src = m.getSrc().accept(context,this);
+        String dst = m.getDst().accept(context, this);
+        if (src == null) return null;
+        if (dst == null) return null;
 
+        if (m.getCond() == null) {
+            try {
+                Files.move(Path.of(src), Path.of(dst));
+            } catch (IOException e) {
+                context.errors.append("Failed to move ").append(src).append(" to ").append(dst);
+            }
+            return null;
+        }
+
+        context.conditionCandidate = src;
+
+        if (m.getCond().accept(context, this) == null) return null;
+
+        try {
+            Files.move(Path.of(src), Path.of(dst));
+        } catch (IOException e) {
+            context.errors.append("Failed to move ").append(src).append(" to ").append(dst).append("\n");
+        }
         return null;
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, Delete d) {
-        // TODO
+    public String visit(EvalContext context, Delete d) {
+        if (d.getExp() == null) {
+            context.errors.append("Exp is null in delete\n");
+            return null;
+        }
+        String exp = d.getExp().accept(context,this);
+
+        if (exp == null) return null;
+
+        if (d.getCond() == null) {
+            try {
+                boolean deleted = Files.deleteIfExists(Path.of(exp));
+                if (!deleted) System.out.println("File does not exist");
+                return null;
+            } catch (IOException e) {
+                context.errors.append("Failed to delete ").append(exp).append("\n");
+            }
+            return null;
+        }
+
+        context.conditionCandidate = exp;
+
+        if (d.getCond().accept(context, this) == null) return null;
+
+        try {
+            boolean deleted = Files.deleteIfExists(Path.of(exp));
+            if (!deleted) System.out.println("File does not exist");
+            return null;
+        } catch (IOException e) {
+            context.errors.append("Failed to delete ").append(exp).append("\n");
+        }
         return null;
     }
 
 
     @Override
-    public Boolean visit(StringBuilder errors, For f) {
-        // TODO
+    public String visit(EvalContext context, For f) {
+        String targetPath = f.getRange().accept(context, this);
+        if (targetPath == null) {
+            context.errors.append("For loop target path invalid").append("\n");
+            return null;
+        }
+        Filepath oldFilePath = null;
+        Directory oldDirectory = null;
+
+        if (fileTable.containsKey(f.getItem())) {
+            oldFilePath = fileTable.get(f.getItem());
+            fileTable.remove(f.getItem());
+        }
+        if (directoryTable.containsKey(f.getItem())) {
+            oldDirectory = directoryTable.get(f.getItem());
+            directoryTable.remove(f.getItem());
+        }
+
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(Path.of(targetPath))) {
+            for (Path p : stream) {
+                Filepath currentFilePath = new Filepath(p.toString());
+                Directory currentDirectory = new Directory(p.toString());
+                fileTable.put(f.getItem(), currentFilePath);
+                directoryTable.put(f.getItem(), currentDirectory);
+
+                for (Statement statement : f.getStatements()) {
+                    statement.accept(context, this);
+                }
+            }
+        } catch (IOException e) {
+            context.errors.append("Failed to iterate directory: ").append(targetPath).append("\n");
+        }
+        fileTable.remove(f.getItem());
+        directoryTable.remove(f.getItem());
+
+        if (oldFilePath != null) {
+            fileTable.put(f.getItem(), oldFilePath);
+        }
+
+        if (oldDirectory != null) {
+            directoryTable.put(f.getItem(), oldDirectory);
+        }
         return null;
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, Contains c) {
-
+    public String visit(EvalContext context, Contains c) {
+        if (context.conditionCandidate.contains(c.getName().getText())) return "pass";
         return null;
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, StartsWith s) {
-        // TODO
+    public String visit(EvalContext context, StartsWith s) {
+        if (context.conditionCandidate.startsWith(s.getName().getText())) return "pass";
         return null;
     }
 
     @Override
-    public Boolean visit(StringBuilder errors, EndsIn e) {
-        // TODO
+    public String visit(EvalContext context, EndsIn e) {
+        if (context.conditionCandidate.endsWith(e.getName().getText())) return "pass";
         return null;
     }
 
