@@ -4,7 +4,7 @@ SET: 'SET' WS* -> mode(EXP_MODE);
 MOVE: 'MOVE' WS* -> mode(EXP_MODE);
 DELETE: 'DELETE' WS* -> mode(EXP_MODE);
 FOR: 'FOR' WS* -> mode(EXP_MODE);
-END: 'END' WS* -> mode(EXP_MODE);
+END: 'END' WS*;
 
 // Line breaks are ignored during tokenization (note that this rule only applies in DEFAULT_MODE, not IDENT_MODE)
 WS : [\r\n\t ] -> channel(HIDDEN);
@@ -15,6 +15,7 @@ VAR: 'VAR';
 DIR: 'DIR';
 FILE: 'FILE';
 IN: 'IN';
+DO: 'DO' -> mode(DEFAULT_MODE);
 IF: 'IF';
 ENDS_IN: 'ENDS_IN';
 STARTS_WITH: 'STARTS_WITH';
