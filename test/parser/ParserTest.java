@@ -12,33 +12,253 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ParserTest {
-    @Test
-    void happyDirPath() {
-        String input = "SET VAR foo DIR /bar/;";
 
-        Set set = new Set(new Name("foo"), new Directory("/bar/"));
+    @Test
+    void setFile() {
+        String input = "SET VAR foo FILE bar/file.txt;";
+
+        Set set = new Set(new Name("foo"), new Filepath("bar/file.txt"));
+        Program expectedAST = new Program(List.of(set));
+
+        assertAST(expectedAST, input);
+    }
+    @Test
+    void setDir() {
+        String input = "SET VAR foo DIR bar/;";
+
+        Set set = new Set(new Name("foo"), new Directory("bar/"));
         Program expectedAST = new Program(List.of(set));
 
         assertAST(expectedAST, input);
     }
 
     @Test
-    void happyFilePath() {
-        String input = "SET VAR foo FILE /bar/file.txt;";
-
-        Set set = new Set(new Name("foo"), new Filepath("/bar/file.txt"));
-        Program expectedAST = new Program(List.of(set));
-
-        assertAST(expectedAST, input);
-    }
-
-    @Test
-    void happyVar() {
-        String input = "SET VAR foo FILE file.txt; \nSET VAR bar VAR foo;";
+    void setVar() {
+        String input = "SET VAR foo FILE file.txt;" +
+                "SET VAR bar VAR foo;";
 
         Set setFoo = new Set(new Name("foo"), new Filepath("file.txt"));
         Set setBar = new Set(new Name("bar"), new Name("foo"));
         Program expectedAST = new Program(List.of(setFoo, setBar));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveFile() {
+        String input = "MOVE FILE text.txt DIR foo/;";
+
+        Filepath filepath = new Filepath("text.txt");
+        Directory directory = new Directory("foo/");
+        Move move = new Move(filepath, directory);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveDir() {
+        String input = "MOVE DIR foo/ DIR bar/;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        Move move = new Move(foo, bar);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveVar() {
+        String input = "SET VAR foo DIR foo/;" +
+                "MOVE VAR foo DIR bar/;";
+
+        Name foo = new Name("foo");
+        Directory fooDir = new Directory("foo/");
+        Set set = new Set(foo, fooDir);
+        Directory barDir = new Directory("bar/");
+        Move move = new Move(foo, barDir);
+        Program expectedAST = new Program(List.of(set, move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveToVar() {
+        String input = "SET VAR foo DIR foo/;" +
+                "MOVE FILE text.txt VAR foo;";
+
+        Filepath filepath = new Filepath("text.txt");
+        Name foo = new Name("foo");
+        Directory directory = new Directory("foo/");
+        Set set = new Set(foo, directory);
+        Move move = new Move(filepath, foo);
+        Program expectedAST = new Program(List.of(set, move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfEndsIn() {
+        String input = "MOVE DIR foo/ DIR bar/ IF ENDS_IN .txt;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        EndsIn cond = new EndsIn(new Name(".txt"));
+        Move move = new Move(foo, bar, cond);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfStartsWith() {
+        String input = "MOVE DIR foo/ DIR bar/ IF STARTS_WITH t;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        StartsWith cond = new StartsWith(new Name("t"));
+        Move move = new Move(foo, bar, cond);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfContains() {
+        String input = "MOVE DIR foo/ DIR bar/ IF CONTAINS text;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        Contains cond = new Contains(new Name("text"));
+        Move move = new Move(foo, bar, cond);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteFile() {
+        String input = "DELETE FILE bar/file.txt;";
+
+        Delete delete = new Delete(new Filepath("bar/file.txt"));
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+    @Test
+    void deleteDir() {
+        String input = "DELETE DIR bar/;";
+
+        Delete delete = new Delete(new Directory("bar/"));
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteVar() {
+        String input = "SET VAR foo FILE file.txt;" +
+                "DELETE VAR foo;";
+
+        Name foo = new Name("foo");
+        Set set = new Set(foo, new Filepath("file.txt"));
+        Delete delete = new Delete(foo);
+        Program expectedAST = new Program(List.of(set, delete));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteIfEndsIn() {
+        String input = "DELETE DIR bar/ IF ENDS_IN .txt;";
+
+        EndsIn cond = new EndsIn(new Name(".txt"));
+        Delete delete = new Delete(new Directory("bar/"), cond);
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteIfStartsWith() {
+        String input = "DELETE DIR bar/ IF STARTS_WITH t;";
+
+        StartsWith cond = new StartsWith(new Name("t"));
+        Delete delete = new Delete(new Directory("bar/"), cond);
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteIfContains() {
+        String input = "DELETE DIR bar/ IF CONTAINS text;";
+
+        Contains cond = new Contains(new Name("text"));
+        Delete delete = new Delete(new Directory("bar/"), cond);
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void forLoopInDir() {
+        String input = "FOR VAR file IN DIR foo/ DO " +
+                "DELETE VAR file;" +
+                "END";
+
+        Name file = new Name("file");
+        Directory directory = new Directory("foo/");
+        Delete delete = new Delete(file);
+        For forLoop = new For(file, directory, List.of(delete));
+        Program expectedAST = new Program(List.of(forLoop));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void forLoopInVar() {
+        String input = "SET VAR foo DIR foo/;" +
+                "FOR VAR file IN VAR foo DO " +
+                "DELETE VAR file;" +
+                "END";
+
+        Name foo = new Name("foo");
+        Directory directory = new Directory("foo/");
+        Set set = new Set(foo, directory);
+        Name file = new Name("file");
+        Delete delete = new Delete(file);
+        For forLoop = new For(file, foo, List.of(delete));
+        Program expectedAST = new Program(List.of(set, forLoop));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void forLoopComplex() {
+        String input = "SET VAR foo DIR foo/;" +
+                "FOR VAR file IN VAR foo DO " +
+                "SET VAR pdfs DIR pdfs/;" +
+                "SET VAR imgs DIR imgs/;" +
+                "MOVE VAR file VAR pdfs IF ENDS_IN .pdf;" +
+                "MOVE VAR file VAR imgs IF ENDS_IN .png;" +
+                "DELETE VAR file;" +
+                "END";
+
+        Name foo = new Name("foo");
+        Directory directory = new Directory("foo/");
+        Set set = new Set(foo, directory);
+        Name file = new Name("file");
+        Name pdfs = new Name("pdfs");
+        Set setPdfs = new Set(pdfs, new Directory("pdfs/"));
+        Name imgs = new Name("imgs");
+        Set setImgs = new Set(imgs, new Directory("imgs/"));
+        Move movePdf = new Move(file, pdfs, new EndsIn(new Name(".pdf")));
+        Move moveImg = new Move(file, imgs, new EndsIn(new Name(".png")));
+        Delete delete = new Delete(file);
+        For forLoop = new For(file, foo, List.of(setPdfs, setImgs, movePdf, moveImg, delete));
+        Program expectedAST = new Program(List.of(set, forLoop));
 
         assertAST(expectedAST, input);
     }
