@@ -14,13 +14,24 @@ public class Name extends Destination {
     }
 
     @Override
-    public <C,T> T accept(C context, FileManagementLangVisitor<C,T> v) {
+    public <C, T> T accept(C context, FileManagementLangVisitor<C, T> v) {
         return v.visit(context, this);
     }
 
     @Override
     public boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof Name name)) return false;
-        return Objects.equals(getText(), name.getText());
+        return Objects.equals(text, name.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(text);
+    }
+
+    @Override
+    public String toString() {
+        return text;
     }
 }

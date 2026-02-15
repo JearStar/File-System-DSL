@@ -124,32 +124,43 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
             context.errors.append("Dst is null in move\n");
             return null;
         }
-        // check src and dst
-        String src = m.getSrc().accept(context,this);
+
+        // Resolve source and destination
+        String src = m.getSrc().accept(context, this);
         String dst = m.getDst().accept(context, this);
-        if (src == null) return null;
-        if (dst == null) return null;
 
-        if (m.getCond() == null) {
-            try {
-                Files.move(Path.of(src), Path.of(dst));
-            } catch (IOException e) {
-                context.errors.append("Failed to move ").append(src).append(" to ").append(dst);
-            }
-            return null;
+        if (src == null || dst == null) return null;
+
+        // If there is a condition, evaluate it first
+        if (m.getCond() != null) {
+            context.conditionCandidate = src;
+
+            String condResult = m.getCond().accept(context, this);
+
+            context.conditionCandidate = null;
+
+            // If condition failed (returned null), do not move
+            if (condResult == null) return null;
         }
 
-        context.conditionCandidate = src;
-
-        if (m.getCond().accept(context, this) == null) return null;
-
+        // Perform move
         try {
-            Files.move(Path.of(src), Path.of(dst));
+            Files.move(
+                    Path.of(src),
+                    Path.of(dst).resolve(Path.of(src).getFileName())
+            );
         } catch (IOException e) {
-            context.errors.append("Failed to move ").append(src).append(" to ").append(dst).append("\n");
+            context.errors
+                    .append("Failed to move ")
+                    .append(src)
+                    .append(" to ")
+                    .append(dst)
+                    .append("\n");
         }
+
         return null;
     }
+
 
     @Override
     public String visit(EvalContext context, Delete d) {
@@ -241,13 +252,17 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
     @Override
     public String visit(EvalContext context, StartsWith s) {
-        if (context.conditionCandidate.startsWith(s.getName().getText())) return "pass";
+        Path path = Path.of(context.conditionCandidate);
+        String fileName = path.getFileName().toString(); // just the filename
+        if (fileName.startsWith(s.getName().getText())) return "pass";
         return null;
     }
 
     @Override
     public String visit(EvalContext context, EndsIn e) {
-        if (context.conditionCandidate.endsWith(e.getName().getText())) return "pass";
+        Path path = Path.of(context.conditionCandidate);
+        String fileName = path.getFileName().toString(); // only filename
+        if (fileName.endsWith(e.getName().getText())) return "pass";
         return null;
     }
 
