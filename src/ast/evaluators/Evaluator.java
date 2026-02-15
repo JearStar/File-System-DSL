@@ -172,21 +172,10 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         if (exp == null) return null;
 
-        if (d.getCond() == null) {
-            try {
-                boolean deleted = Files.deleteIfExists(Path.of(exp));
-                if (!deleted) System.out.println("File does not exist");
-                return null;
-            } catch (IOException e) {
-                context.errors.append("Failed to delete ").append(exp).append("\n");
-            }
-            return null;
+        if (d.getCond() != null) {
+            context.conditionCandidate = exp;
+            if (d.getCond().accept(context, this) == null) return null;
         }
-
-        context.conditionCandidate = exp;
-
-        if (d.getCond().accept(context, this) == null) return null;
-
         try {
             boolean deleted = Files.deleteIfExists(Path.of(exp));
             if (!deleted) System.out.println("File does not exist");
@@ -224,23 +213,18 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
                 fileTable.put(f.getItem(), currentFilePath);
                 directoryTable.put(f.getItem(), currentDirectory);
 
-                for (Statement statement : f.getStatements()) {
-                    statement.accept(context, this);
-                }
+                for (Statement statement : f.getStatements()) statement.accept(context, this);
             }
         } catch (IOException e) {
             context.errors.append("Failed to iterate directory: ").append(targetPath).append("\n");
         }
+
         fileTable.remove(f.getItem());
         directoryTable.remove(f.getItem());
 
-        if (oldFilePath != null) {
-            fileTable.put(f.getItem(), oldFilePath);
-        }
+        if (oldFilePath != null) fileTable.put(f.getItem(), oldFilePath);
+        if (oldDirectory != null) directoryTable.put(f.getItem(), oldDirectory);
 
-        if (oldDirectory != null) {
-            directoryTable.put(f.getItem(), oldDirectory);
-        }
         return null;
     }
 
