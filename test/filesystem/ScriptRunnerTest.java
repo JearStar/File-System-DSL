@@ -1,0 +1,231 @@
+package filesystem;
+
+import main.Main;
+import org.junit.jupiter.api.*;
+import testutils.TestFileSystemHelper;
+import java.nio.file.*;
+import java.io.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ScriptRunnerTest {
+
+    private TestFileSystemHelper testFs;
+    private ByteArrayOutputStream outContent;
+    private PrintStream originalOut;
+
+    @BeforeEach
+    void setUp() throws IOException {
+        testFs = new TestFileSystemHelper();
+        testFs.setup();
+
+        // Capture System.out to verify output if needed
+        originalOut = System.out;
+        outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+    }
+
+    @AfterEach
+    void tearDown() throws IOException {
+        testFs.cleanup();
+        System.setOut(originalOut);
+    }
+
+    /**
+     * Helper method to run your script with the given filename
+     * This calls YOUR main method exactly as it would be called from command line
+     */
+    private void runScript(String scriptFilePath) throws Exception {
+        // Calls main method with the script file as argument
+        Main.main(new String[]{scriptFilePath});
+    }
+
+    /**
+     * Helper to create a script file with replaced placeholders
+     */
+    private Path createTestScript(String templateFileName, String... replacements)
+            throws IOException {
+
+        // Read the template script
+        Path templatePath = Paths.get(testFs.getTestScriptsDir(), templateFileName);
+        String content = Files.readString(templatePath);
+
+        // Apply replacements (expects pairs of "{{PLACEHOLDER}}", "value")
+        for (int i = 0; i < replacements.length; i += 2) {
+            content = content.replace(replacements[i], replacements[i + 1]);
+        }
+
+        // Write to a temporary script file in our test directory
+        Path tempScript = testFs.getRoot().resolve("test_" + templateFileName);
+        Files.writeString(tempScript, content);
+
+        System.out.println("📝 Created test script: " + tempScript);
+        System.out.println("Content:\n" + content);
+
+        return tempScript;
+    }
+
+    @Test
+    void testBasicDelete() throws Exception {
+        System.out.println("\n🔧 TEST: Basic file delete");
+
+        Path destFile = testFs.createFile("document.txt");
+
+        Path scriptFile = createTestScript("basic_delete.dsl",
+                "{{DEST_PATH}}", destFile.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        assertFalse(Files.exists(destFile),
+                "File should have been deleted");
+
+        System.out.println("✅ Basic delete test passed!");
+    }
+
+
+    @Test
+    void testBasicMove() throws Exception {
+        System.out.println("\n🔧 TEST: Basic file move");
+
+        // 1. Create test files
+        Path sourceFile = testFs.createFile("document.txt");
+        Path destDir = testFs.createDirectory("backup");
+
+        // 2. Create the script file with actual paths
+        Path scriptFile = createTestScript("basic_move.dsl",
+                "{{SOURCE_PATH}}", sourceFile.toString(),
+                "{{DEST_PATH}}", destDir.toString()
+        );
+
+        // 3. Run the script using main method
+        runScript(scriptFile.toString());
+
+        // 4. Verify the results
+        assertTrue(Files.exists(destDir.resolve("document.txt")),
+                "File should exist in destination");
+        assertFalse(Files.exists(sourceFile),
+                "File should not exist in source");
+
+        System.out.println("✅ Basic move test passed!");
+    }
+
+    @Test
+    void testStartsWithCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with STARTS_WITH");
+
+        // Create test files
+        testFs.createTestFiles(
+                "move_me.txt",
+                "move_this_too.txt",
+                "keep_me.jpg",
+                "dont_move.pdf",
+                "move_also.doc"
+        );
+
+        Path destDir = testFs.createDirectory("moved_files");
+
+        // Create script
+        Path scriptFile = createTestScript("conditional_starts_with.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString(),
+                "{{PATTERN}}", "move"
+        );
+
+        // Run script
+        runScript(scriptFile.toString());
+
+        // Verify - only files starting with "move" should be moved
+        assertEquals(3, testFs.countFilesInDirectory("moved_files"),
+                "Should have moved 3 files");
+        assertTrue(testFs.fileExists("moved_files/move_me.txt"));
+        assertTrue(testFs.fileExists("moved_files/move_this_too.txt"));
+        assertTrue(testFs.fileExists("moved_files/move_also.doc"));
+        assertTrue(testFs.fileExists("keep_me.jpg"),
+                "keep_me.jpg should remain in source");
+        assertTrue(testFs.fileExists("dont_move.pdf"),
+                "dont_move.pdf should remain in source");
+
+        System.out.println("✅ STARTS_WITH test passed!");
+    }
+
+    @Test
+    void testEndsInCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with ENDS_IN");
+
+        // Create test files
+        testFs.createTestFiles(
+                "document.txt",
+                "notes.txt",
+                "image.jpg",
+                "data.txt",
+                "script.sh",
+                "report.pdf"
+        );
+
+        Path destDir = testFs.createDirectory("text_files");
+
+        // Create script
+        Path scriptFile = createTestScript("conditional_ends_in.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString(),
+                "{{EXTENSION}}", ".txt"
+        );
+
+        // Run script
+        runScript(scriptFile.toString());
+
+        // Verify - only .txt files should be moved
+        assertEquals(3, testFs.countFilesInDirectory("text_files"),
+                "Should have moved 3 .txt files");
+        assertTrue(testFs.fileExists("text_files/document.txt"));
+        assertTrue(testFs.fileExists("text_files/notes.txt"));
+        assertTrue(testFs.fileExists("text_files/data.txt"));
+        assertTrue(testFs.fileExists("image.jpg"),
+                "image.jpg should remain");
+        assertTrue(testFs.fileExists("script.sh"),
+                "script.sh should remain");
+        assertTrue(testFs.fileExists("report.pdf"),
+                "report.pdf should remain");
+
+        System.out.println("✅ ENDS_IN test passed!");
+    }
+
+    @Test
+    void testDoubleLoop() throws Exception {
+        System.out.println("\n🔧 TEST: Double loop move");
+
+        // 1. Create source directories
+        Path dir1 = testFs.createDirectory("dir1");
+        Path dir2 = testFs.createDirectory("dir2");
+
+        // 2. Add files relative to test root
+        Path fileA = testFs.createFile("dir1/fileA.txt");
+        Path fileB = testFs.createFile("dir2/fileB.txt");
+        Path fileC = testFs.createFile("dir2/fileC.txt");
+
+        // 3. Create the script with placeholders
+        Path scriptFile = createTestScript("double_loop.dsl",
+                "{{DIR1}}", dir1.toString(),
+                "{{DIR2}}", dir2.toString()
+        );
+
+        // 4. Run the script
+        runScript(scriptFile.toString());
+
+        // 5. Verify results
+        // All files should now be in dir1
+        assertTrue(Files.exists(dir1.resolve("fileA.txt")), "fileA should remain in dir1");
+        assertTrue(Files.exists(dir1.resolve("fileB.txt")), "fileB should have moved to dir1");
+        assertTrue(Files.exists(dir1.resolve("fileC.txt")), "fileC should have moved to dir1");
+
+        // dir2 should now be empty
+        assertFalse(Files.exists(dir2.resolve("fileB.txt")), "fileB should no longer be in dir2");
+        assertFalse(Files.exists(dir2.resolve("fileC.txt")), "fileC should no longer be in dir2");
+
+        System.out.println("✅ Double loop test passed!");
+    }
+
+
+
+}

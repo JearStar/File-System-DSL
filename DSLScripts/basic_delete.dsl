@@ -1,0 +1,1 @@
+DELETE FILE {{DEST_PATH}};
