@@ -21,6 +21,6 @@ ENDS_IN: 'ENDS_IN';
 STARTS_WITH: 'STARTS_WITH';
 CONTAINS: 'CONTAINS';
 VARNAME: [A-Za-z][A-Za-z0-9\-_]*;
-NAME: [A-Za-z0-9\-_/.]+;
+NAME: [A-Za-z0-9_./:\\-]+;
 SPACE: [ \t]+ -> channel(HIDDEN);
 SEMICOLON: ';' -> mode(DEFAULT_MODE);
