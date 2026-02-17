@@ -554,6 +554,46 @@ public class ParserTest {
         assertAST(expectedAST, input);
     }
 
+    @Test
+    void listDir() {
+        String input = "LIST DIR foo/;";
+
+        Directory foo = new Directory("foo/");
+        ListFiles list = new ListFiles(foo);
+        Program expectedAST = new Program(List.of(list));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void listVar() {
+        String input = "SET VAR foo DIR foo/;" +
+                "LIST VAR foo;";
+
+        Name foo = new Name("foo");
+        Directory fooDir = new Directory("foo/");
+        Set set = new Set(foo, fooDir);
+        ListFiles list = new ListFiles(foo);
+        Program expectedAST = new Program(List.of(set, list));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void printVar() {
+        String input = "SET VAR foo FILE foo.txt;" +
+                "PRINT VAR foo;";
+
+        Name foo = new Name("foo");
+        Filepath file = new Filepath("foo.txt");
+        Set set = new Set(foo, file);
+        Print print = new Print(foo);
+        Program expectedAST = new Program(List.of(set, print));
+
+        assertAST(expectedAST, input);
+    }
+
+
 
     void assertAST(Program expectedAST, String input) {
         FileSystemLexer lexer = new FileSystemLexer(CharStreams.fromString(input));

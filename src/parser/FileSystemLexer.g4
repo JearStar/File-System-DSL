@@ -7,6 +7,8 @@ COPY: 'COPY' WS* -> mode(EXP_MODE);
 ZIP: 'ZIP' WS* -> mode(EXP_MODE);
 UNZIP: 'UNZIP' WS* -> mode(EXP_MODE);
 FOR: 'FOR' WS* -> mode(EXP_MODE);
+LIST: 'LIST' WS* -> mode(EXP_MODE);
+PRINT: 'PRINT' WS* -> mode(EXP_MODE);
 END: 'END' WS*;
 
 SEMICOLON: ';';

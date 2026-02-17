@@ -22,4 +22,6 @@ public interface FileManagementLangVisitor<C,T> {
     T visit(C context, Copy c);
     T visit(C context, Zip z);
     T visit(C context, Unzip u);
+    T visit(C context, ListFiles l);
+    T visit(C context, Print p);
 }

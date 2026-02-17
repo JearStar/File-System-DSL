@@ -87,6 +87,26 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
         }
     }
 
+    @Override
+    public ListFiles visitList(FileSystemParser.ListContext ctx) {
+        // LIST takes a directory or a variable as argument
+        return new ListFiles((Destination) ctx.destination().accept(this));
+    }
+
+    @Override
+    public Print visitPrint(FileSystemParser.PrintContext ctx) {
+        // PRINT can take a file, directory, or variable (any Exp)
+
+        if (ctx.if_() != null) {
+            return new Print(
+                    (Name) ctx.varname().accept(this),
+                    (Condition) ctx.if_().accept(this));
+        } else {
+            return new Print((Name) ctx.varname().accept(this));
+        }
+    }
+
+
 
     @Override
     public Delete visitDelete(FileSystemParser.DeleteContext ctx) {

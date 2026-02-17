@@ -5,6 +5,7 @@ import org.junit.jupiter.api.*;
 import testutils.TestFileSystemHelper;
 import java.nio.file.*;
 import java.io.*;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -923,7 +924,91 @@ public class ScriptRunnerTest {
 
         System.out.println("✅ ZIP + UNZIP nested directories-only extended test passed!");
     }
+    @Test
+    void testListCommand() throws Exception {
+        System.out.println("\n🔧 TEST: LIST command");
 
+        testFs.createTestFiles("file1.txt", "file2.log");
+        Path dir1 = testFs.createDirectory("dir1");
+        testFs.createFile("dir1/nested.txt");
+
+        Path scriptFile = createTestScript("list.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        String output = outContent.toString();
+        assertTrue(output.contains("file1.txt"), "Output should contain file1.txt");
+        assertTrue(output.contains("file2.log"), "Output should contain file2.log");
+        assertTrue(output.contains("dir1"), "Output should contain dir1 directory");
+
+        System.out.println("✅ LIST test passed!");
+    }
+
+    @Test
+    void testPrintVariable() throws Exception {
+        System.out.println("\n🔧 TEST: PRINT variable value");
+
+        Path file = testFs.createFile("example.txt");
+
+        Path scriptFile = createTestScript("print_variable.dsl",
+                "{{FILE_PATH}}", file.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        String output = outContent.toString();
+
+        // Should print the variable value (path)
+        assertTrue(output.contains(file.toString()),
+                "PRINT should output variable value (file path)");
+
+        System.out.println("✅ PRINT variable test passed!");
+    }
+
+    @Test
+    void testMoveAndConditionalPrintInLoop() throws Exception {
+        System.out.println("\n🔧 TEST: Move files and PRINT only .txt inside loop");
+
+        // Create source files
+        Path srcDir = testFs.createDirectory("src_loop");
+        testFs.createFile("src_loop/file1.txt");
+        testFs.createFile("src_loop/file2.log");
+        testFs.createFile("src_loop/file3.txt");
+
+        // Destination directory
+        Path destDir = testFs.createDirectory("dest_loop");
+
+        // Create script
+        Path scriptFile = createTestScript("conditional_print.dsl",
+                "{{SOURCE_DIR}}", srcDir.toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        assertTrue(testFs.fileExists("dest_loop/file1.txt"));
+        assertTrue(testFs.fileExists("dest_loop/file2.log"));
+        assertTrue(testFs.fileExists("dest_loop/file3.txt"));
+
+        assertFalse(testFs.fileExists("src_loop/file1.txt"));
+        assertFalse(testFs.fileExists("src_loop/file2.log"));
+        assertFalse(testFs.fileExists("src_loop/file3.txt"));
+
+        String output = outContent.toString();
+
+        String printOutput = output.lines()
+                .filter(l -> l.startsWith("PRINT"))
+                .collect(Collectors.joining("\n"));
+
+        assertTrue(printOutput.contains("file1.txt"));
+        assertTrue(printOutput.contains("file3.txt"));
+        assertFalse(printOutput.contains("file2.log"));
+
+
+        System.out.println("✅ Loop move + conditional print test passed!");
+    }
 
 
 }

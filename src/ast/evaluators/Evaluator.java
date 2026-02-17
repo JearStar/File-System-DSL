@@ -274,6 +274,72 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
         return null;
     }
 
+    @Override
+    public String visit(EvalContext context, ListFiles list) {
+        if (list.getTarget() == null) {
+            context.errors.append("LIST target is null\n");
+            return null;
+        }
+
+        String targetPath = list.getTarget().accept(context, this);
+        if (targetPath == null) return null;
+
+        Path dir = Path.of(targetPath);
+        if (!Files.exists(dir) || !Files.isDirectory(dir)) {
+            context.errors.append(targetPath).append(" is not a directory\n");
+            return null;
+        }
+
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
+            System.out.println("Listing contents of: " + dir);
+
+            for (Path entry : stream) {
+                boolean isDir = Files.isDirectory(entry);
+
+                long size = computeSize(entry);
+
+                String name = entry.getFileName().toString();
+                if (isDir) {
+                    name += "/"; // add slash for directories
+                }
+
+                System.out.println(" - " + name + " (" + size + " bytes)");
+            }
+
+        } catch (IOException e) {
+            context.errors.append("Failed to list directory: ")
+                    .append(targetPath)
+                    .append("\n");
+        }
+
+        return null;
+    }
+
+
+    @Override
+    public String visit(EvalContext context, Print print) {
+        if (print.getName() == null) {
+            context.errors.append("PRINT expression is null\n");
+            return null;
+        }
+
+        String value = print.getName().accept(context, this);
+        if (print.getCond() != null) {
+            context.conditionCandidate = value;
+            String condResult = print.getCond().accept(context, this);
+            context.conditionCandidate = null;
+            if (condResult == null) return null; // condition failed
+        }
+        if (value == null) {
+            System.out.println("PRINT " + print.getName() + " has not been set\n");
+            return null;
+        }
+
+        System.out.println("PRINT " + value);
+
+        return null;
+    }
+
 
     @Override
     public String visit(EvalContext context, For f) {
@@ -424,7 +490,6 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
             }
         }
     }
-
 
 
 
