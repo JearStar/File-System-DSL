@@ -1,0 +1,3 @@
+FOR VAR file IN DIR {{SOURCE_DIR}} DO
+    MOVE VAR file DIR {{DEST_DIR}} IF SIZE > 1000;
+END

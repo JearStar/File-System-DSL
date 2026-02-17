@@ -39,6 +39,16 @@ public class TestFileSystemHelper {
         return file;
     }
 
+    public Path createFile(String name, int sizeInBytes) throws IOException {
+        Path file = testRoot.resolve(name);
+        try (var out = Files.newOutputStream(file)) {
+            byte[] data = new byte[sizeInBytes];
+            out.write(data);
+        }
+        return file;
+    }
+
+
     public Path createDirectory(String name) throws IOException {
         Path dir = testRoot.resolve(name);
         Files.createDirectories(dir);

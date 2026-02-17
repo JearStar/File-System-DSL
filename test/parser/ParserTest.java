@@ -203,6 +203,18 @@ public class ParserTest {
     }
 
     @Test
+    void deleteIfSize() {
+        String input = "DELETE FILE temp.txt IF SIZE > 1024;";
+
+        Size cond = new Size(Size.Comparator.GT, 1024);
+        Delete delete = new Delete(new Filepath("temp.txt"), cond);
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+
+    @Test
     void forLoopInDir() {
         String input = "FOR VAR file IN DIR foo/ DO " +
                 "DELETE VAR file;" +

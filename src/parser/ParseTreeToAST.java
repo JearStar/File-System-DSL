@@ -85,6 +85,23 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
     }
 
     @Override
+    public Size visitSize(FileSystemParser.SizeContext ctx) {
+        Size.Comparator comp = switch (ctx.comparator().getText()) {
+            case "<" -> Size.Comparator.LT;
+            case "<=" -> Size.Comparator.LE;
+            case ">" -> Size.Comparator.GT;
+            case ">=" -> Size.Comparator.GE;
+            case "==" -> Size.Comparator.EQ;
+            case "!=" -> Size.Comparator.NEQ;
+            default -> throw new IllegalArgumentException("Unknown comparator: " + ctx.comparator().getText());
+        };
+
+        int size = Integer.parseInt(ctx.NUMBER().getText());
+        return new Size(comp, size);
+    }
+
+
+    @Override
     public Exp visitExp(FileSystemParser.ExpContext ctx) {
         return (Exp) visitChildren(ctx);
     }

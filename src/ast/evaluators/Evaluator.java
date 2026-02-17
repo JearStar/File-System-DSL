@@ -130,6 +130,7 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
         String dst = m.getDst().accept(context, this);
 
         if (src == null || dst == null) return null;
+        if (src.equals(dst)) return null;
 
         // If there is a condition, evaluate it first
         if (m.getCond() != null) {
@@ -145,10 +146,26 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         // Perform move
         try {
-            Files.move(
-                    Path.of(src),
-                    Path.of(dst).resolve(Path.of(src).getFileName())
-            );
+            Path targetPath = Path.of(dst).resolve(Path.of(src).getFileName());
+            int counter = 1;
+
+            // If a file already exists at target, append _1, _2, etc.
+            while (Files.exists(targetPath)) {
+                String fileName = Path.of(src).getFileName().toString();
+                int dotIndex = fileName.lastIndexOf('.');
+                String name, ext;
+                if (dotIndex > 0) {
+                    name = fileName.substring(0, dotIndex);
+                    ext = fileName.substring(dotIndex); // includes the dot
+                } else {
+                    name = fileName;
+                    ext = "";
+                }
+                targetPath = Path.of(dst).resolve(name + "_" + counter + ext);
+                counter++;
+            }
+
+            Files.move(Path.of(src), targetPath);
         } catch (IOException e) {
             context.errors
                     .append("Failed to move ")
@@ -160,6 +177,22 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         return null;
     }
+
+    private long computeSize(Path path) throws IOException {
+        if (Files.isDirectory(path)) {
+            try (var stream = Files.walk(path)) {
+                return stream.filter(Files::isRegularFile)
+                        .mapToLong(p -> {
+                            try { return Files.size(p); }
+                            catch (IOException e) { return 0; }
+                        })
+                        .sum();
+            }
+        } else {
+            return Files.size(path);
+        }
+    }
+
 
 
     @Override
@@ -249,6 +282,33 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
         if (fileName.endsWith(e.getName().getText())) return "pass";
         return null;
     }
+
+    @Override
+    public String visit(EvalContext context, Size s) {
+        Path path = Path.of(context.conditionCandidate);
+        if (!Files.exists(path)) return null;
+
+        try {
+            long fileSize = computeSize(path);
+
+            boolean pass = switch (s.getComparator()) {
+                case LT -> fileSize < s.getSizeInBytes();
+                case LE -> fileSize <= s.getSizeInBytes();
+                case GT -> fileSize > s.getSizeInBytes();
+                case GE -> fileSize >= s.getSizeInBytes();
+                case EQ -> fileSize == s.getSizeInBytes();
+                case NEQ -> fileSize != s.getSizeInBytes();
+            };
+
+            if (pass) return "pass";
+
+        } catch (IOException e) {
+            context.errors.append("Failed to get size of ").append(path).append("\n");
+        }
+
+        return null; // condition failed
+    }
+
 
     public Map<Name, Directory> getDirectoryTable() {
         return directoryTable;

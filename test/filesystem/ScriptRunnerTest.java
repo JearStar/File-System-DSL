@@ -66,6 +66,77 @@ public class ScriptRunnerTest {
     }
 
     @Test
+    void testSizeCondition() throws Exception {
+        // Create files
+        Path smallFile = testFs.createFile("small.txt", 100); // 100 bytes
+        Path largeFile = testFs.createFile("large.txt", 5000); // 5 KB
+
+        // Create a directory in the source
+        Path dirToMove = testFs.createDirectory("dir_to_move");
+        // Add a file inside it
+        Path insideFile = testFs.createFile("dir_to_move/inside.txt", 2000);
+
+        Path destDir = testFs.createDirectory("large_files");
+
+        Path scriptFile = createTestScript("conditional_size.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Assertions
+        assertTrue(Files.exists(smallFile), "Small file should NOT be moved");
+        assertTrue(Files.exists(destDir.resolve("large.txt")), "Large file should be moved");
+
+        // Directory should also be moved
+        assertTrue(Files.exists(destDir.resolve("dir_to_move")), "Directory should be moved");
+        assertTrue(Files.exists(destDir.resolve("dir_to_move/inside.txt")), "File inside directory should also be moved");
+    }
+
+
+    @Test
+    void testContainsCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with CONTAINS");
+
+        // Create test files
+        testFs.createTestFiles(
+                "apple.txt",
+                "banana.txt",
+                "grape_apple.doc",
+                "orange.pdf",
+                "pineapple.jpg"
+        );
+
+        Path destDir = testFs.createDirectory("contains_files");
+
+        // Create the script with placeholders
+        Path scriptFile = createTestScript("conditional_contains.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString(),
+                "{{PATTERN}}", "apple"
+        );
+
+        // Run the script
+        runScript(scriptFile.toString());
+
+        // Verify: only files containing "apple" should be moved
+        assertEquals(3, testFs.countFilesInDirectory("contains_files"),
+                "Should have moved 3 files containing 'apple'");
+        assertTrue(testFs.fileExists("contains_files/apple.txt"));
+        assertTrue(testFs.fileExists("contains_files/grape_apple.doc"));
+        assertTrue(testFs.fileExists("contains_files/pineapple.jpg"));
+
+        // Files that don't contain "apple" should remain
+        assertTrue(testFs.fileExists("banana.txt"));
+        assertTrue(testFs.fileExists("orange.pdf"));
+
+        System.out.println("✅ CONTAINS test passed!");
+    }
+
+
+
+    @Test
     void testBasicDelete() throws Exception {
         System.out.println("\n🔧 TEST: Basic file delete");
 

@@ -47,9 +47,9 @@ public class Main {
             CommonTokenStream tokens = new CommonTokenStream(lexer);
             tokens.fill();
 
-            for (Token token : tokens.getTokens()) {
-                System.out.println(token.getText());
-            }
+//            for (Token token : tokens.getTokens()) {
+//                System.out.println(token.getText());
+//            }
 
             System.out.println("Done tokenizing");
 

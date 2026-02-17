@@ -9,11 +9,12 @@ delete: DELETE exp if? SEMICOLON;
 for: FOR varname IN destination DO statement+ END;
 
 if: IF condition;
-condition: ends | starts | contains;
+condition: ends | starts | contains | size;
 ends: ENDS_IN name;
 starts: STARTS_WITH name;
 contains: CONTAINS name;
-
+size: SIZE comparator NUMBER;
+comparator: LT | GT | LE | GE | EQ | NEQ;
 // filepath must end in a file. directory must be a folder.
 exp: filepath | destination;
 destination: directory | varname;
