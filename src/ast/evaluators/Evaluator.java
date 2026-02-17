@@ -327,6 +327,31 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         return null; // condition failed
     }
+    @Override
+    public String visit(EvalContext context, OrCondition orCond) {
+        // short-circuit OR
+        String left = orCond.getLeft().accept(context, this);
+        if (left != null) return "pass";  // left passed
+        String right = orCond.getRight().accept(context, this);
+        if (right != null) return "pass"; // right passed
+        return null; // both failed
+    }
+
+    @Override
+    public String visit(EvalContext context, AndCondition andCond) {
+        // short-circuit AND
+        String left = andCond.getLeft().accept(context, this);
+        if (left == null) return null;  // left failed, AND fails
+        String right = andCond.getRight().accept(context, this);
+        return right; // null if right fails, "pass" if right passes
+    }
+
+    @Override
+    public String visit(EvalContext context, NotCondition notCond) {
+        String result = notCond.getInner().accept(context, this);
+        return result == null ? "pass" : null; // invert
+    }
+
 
     public Map<Name, Directory> getDirectoryTable() {
         return directoryTable;

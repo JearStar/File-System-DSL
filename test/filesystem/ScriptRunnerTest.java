@@ -339,6 +339,141 @@ public class ScriptRunnerTest {
 
         System.out.println("✅ IS_FILE and IS_DIRECTORY test passed!");
     }
+    @Test
+    void testOrConditionMove() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with OR");
 
+        // Create test files
+        testFs.createTestFiles(
+                "apple.txt",
+                "banana.txt",
+                "apricot.doc",
+                "cherry.pdf"
+        );
+
+        Path destDir = testFs.createDirectory("or_files");
+
+        // Script: move files that END_IN ".txt" OR STARTS_WITH "a"
+        Path scriptFile = createTestScript("or_condition.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify: files ending with .txt or starting with 'a' are moved
+        assertTrue(testFs.fileExists("or_files/apple.txt"));
+        assertTrue(testFs.fileExists("or_files/apricot.doc"));
+        assertTrue(testFs.fileExists("or_files/banana.txt"));
+
+        // Files that do not match the OR condition should remain
+        assertTrue(testFs.fileExists("cherry.pdf"));
+
+        System.out.println("✅ OR condition move test passed!");
+    }
+
+    @Test
+    void testAndConditionMove() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with AND");
+
+        // Create test files
+        testFs.createTestFiles(
+                "file1.txt",
+                "file2.log",
+                "file3.txt",
+                "another.txt"
+        );
+
+        Path destDir = testFs.createDirectory("and_files");
+
+        // Script: move files that END_IN ".txt" AND STARTS_WITH "file"
+        Path scriptFile = createTestScript("and_condition.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify: only files that satisfy both conditions are moved
+        assertTrue(testFs.fileExists("and_files/file1.txt"));
+        assertTrue(testFs.fileExists("and_files/file3.txt"));
+
+        // Files that fail one of the conditions remain
+        assertTrue(testFs.fileExists("file2.log"));
+        assertTrue(testFs.fileExists("another.txt"));
+
+        System.out.println("✅ AND condition move test passed!");
+    }
+
+    @Test
+    void testNotConditionMove() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with NOT");
+
+        // Create test files
+        testFs.createTestFiles(
+                "file1.txt",
+                "file2.log",
+                "file3.txt",
+                "file4.doc"
+        );
+
+        Path destDir = testFs.createDirectory("not_files");
+
+        // Script: move files that NOT END_IN ".txt"
+        Path scriptFile = createTestScript("not_condition.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify: only files NOT ending in .txt are moved
+        assertTrue(testFs.fileExists("not_files/file2.log"));
+        assertTrue(testFs.fileExists("not_files/file4.doc"));
+
+        // Files ending in .txt remain
+        assertTrue(testFs.fileExists("file1.txt"));
+        assertTrue(testFs.fileExists("file3.txt"));
+
+        System.out.println("✅ NOT condition move test passed!");
+    }
+
+    @Test
+    void testComplexBooleanMove() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with NOT + OR + AND");
+
+        // Create test files
+        testFs.createTestFiles(
+                "apple.txt",
+                "banana.log",
+                "apricot.doc",
+                "cherry.txt",
+                "fileA.txt",
+                "fileB.log"
+        );
+
+        Path destDir = testFs.createDirectory("complex_files");
+
+        // Script: move files that (NOT END_IN ".txt") OR (STARTS_WITH "a" AND IS_FILE)
+        Path scriptFile = createTestScript("complex_condition.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Files moved according to boolean logic
+        assertTrue(testFs.fileExists("complex_files/banana.log"));
+        assertTrue(testFs.fileExists("complex_files/apricot.doc"));
+        assertTrue(testFs.fileExists("complex_files/apple.txt"));
+        assertTrue(testFs.fileExists("complex_files/fileB.log")); // ✅ this must be moved
+
+        // Files that do not satisfy condition remain
+        assertTrue(testFs.fileExists("cherry.txt"));
+        assertTrue(testFs.fileExists("fileA.txt"));
+
+
+        System.out.println("✅ Complex boolean move test passed!");
+    }
 
 }

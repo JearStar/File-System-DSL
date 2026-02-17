@@ -263,6 +263,69 @@ public class ParserTest {
         assertAST(expectedAST, input);
     }
 
+    @Test
+    void moveIfOrCondition() {
+        String input = "MOVE FILE foo.txt DIR bar/ IF ENDS_IN .txt OR STARTS_WITH f;";
+
+        Filepath file = new Filepath("foo.txt");
+        Directory dir = new Directory("bar/");
+        EndsIn ends = new EndsIn(new Name(".txt"));
+        StartsWith starts = new StartsWith(new Name("f"));
+        OrCondition cond = new OrCondition(ends, starts);
+        Move move = new Move(file, dir, cond);
+
+        Program expectedAST = new Program(List.of(move));
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfAndCondition() {
+        String input = "MOVE FILE foo.txt DIR bar/ IF ENDS_IN .txt AND STARTS_WITH f;";
+
+        Filepath file = new Filepath("foo.txt");
+        Directory dir = new Directory("bar/");
+        EndsIn ends = new EndsIn(new Name(".txt"));
+        StartsWith starts = new StartsWith(new Name("f"));
+        AndCondition cond = new AndCondition(ends, starts);
+        Move move = new Move(file, dir, cond);
+
+        Program expectedAST = new Program(List.of(move));
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfNotCondition() {
+        String input = "MOVE FILE foo.txt DIR bar/ IF NOT ENDS_IN .txt;";
+
+        Filepath file = new Filepath("foo.txt");
+        Directory dir = new Directory("bar/");
+        EndsIn ends = new EndsIn(new Name(".txt"));
+        NotCondition cond = new NotCondition(ends);
+        Move move = new Move(file, dir, cond);
+
+        Program expectedAST = new Program(List.of(move));
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfComplexCondition() {
+        String input = "MOVE FILE foo.txt DIR bar/ IF NOT ENDS_IN .txt OR STARTS_WITH f AND IS_FILE;";
+
+        Filepath file = new Filepath("foo.txt");
+        Directory dir = new Directory("bar/");
+
+        EndsIn ends = new EndsIn(new Name(".txt"));
+        NotCondition notEnds = new NotCondition(ends);
+        StartsWith starts = new StartsWith(new Name("f"));
+        IsFile isFile = new IsFile();
+        AndCondition andCond = new AndCondition(starts, isFile);
+        OrCondition orCond = new OrCondition(notEnds, andCond);
+
+        Move move = new Move(file, dir, orCond);
+
+        Program expectedAST = new Program(List.of(move));
+        assertAST(expectedAST, input);
+    }
 
 
     @Test

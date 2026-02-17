@@ -1,0 +1,3 @@
+FOR VAR file IN DIR {{SOURCE_DIR}} DO
+    MOVE VAR file DIR {{DEST_DIR}} IF ENDS_IN .txt AND STARTS_WITH file;
+END;

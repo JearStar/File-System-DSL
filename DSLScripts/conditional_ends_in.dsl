@@ -2,4 +2,4 @@ SET VAR source DIR {{SOURCE_DIR}};
 SET VAR dest DIR {{DEST_DIR}};
 FOR VAR X IN VAR source DO
     MOVE VAR X VAR dest IF ENDS_IN {{EXTENSION}};
-END
+END;

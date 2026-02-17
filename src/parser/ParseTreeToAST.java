@@ -64,9 +64,39 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
                 statements);
     }
 
+//    @Override
+//    public Condition visitCondition(FileSystemParser.ConditionContext ctx) {
+//        return (Condition) visitChildren(ctx);
+//    }
     @Override
-    public Condition visitCondition(FileSystemParser.ConditionContext ctx) {
-        return (Condition) visitChildren(ctx);
+    public Condition visitOrExpr(FileSystemParser.OrExprContext ctx) {
+        // left side
+        Condition left = (Condition) ctx.conditionExpr().accept(this);
+        // right side
+        Condition right = (Condition) ctx.conditionTerm().accept(this);
+        return new OrCondition(left, right);
+    }
+
+    @Override
+    public Condition visitAndExpr(FileSystemParser.AndExprContext ctx) {
+        Condition left = (Condition) ctx.conditionTerm().accept(this);
+        Condition right = (Condition) ctx.conditionFactor().accept(this);
+        return new AndCondition(left, right);
+    }
+
+    @Override
+    public Condition visitNotExpr(FileSystemParser.NotExprContext ctx) {
+        return new NotCondition((Condition) ctx.conditionFactor().accept(this));
+    }
+
+    @Override
+    public Condition visitParens(FileSystemParser.ParensContext ctx) {
+        return (Condition) ctx.conditionExpr().accept(this);
+    }
+
+    @Override
+    public Condition visitAtomicCond(FileSystemParser.AtomicCondContext ctx) {
+        return (Condition) ctx.atomicCondition().accept(this);
     }
 
     @Override

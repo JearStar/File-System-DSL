@@ -16,4 +16,7 @@ public interface FileManagementLangVisitor<C,T> {
     T visit(C context, Size s);
     T visit(C context, IsFile i);
     T visit(C context, IsDirectory i);
+    T visit(C context, OrCondition o);
+    T visit(C context, AndCondition a);
+    T visit(C context, NotCondition n);
 }

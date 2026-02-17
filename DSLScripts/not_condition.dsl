@@ -1,0 +1,3 @@
+FOR VAR file IN DIR {{SOURCE_DIR}} DO
+    MOVE VAR file DIR {{DEST_DIR}} IF NOT ENDS_IN .txt;
+END;
