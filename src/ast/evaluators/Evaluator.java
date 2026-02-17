@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 
 public class Evaluator implements FileManagementLangVisitor<EvalContext,String> {
@@ -312,6 +315,118 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         return null;
     }
+
+    @Override
+    public String visit(EvalContext context, Zip z) {
+        if (z.getSrc() == null || z.getDst() == null) return null;
+
+        String srcPath = z.getSrc().accept(context, this);
+        String dstPath = z.getDst().accept(context, this);
+
+        if (srcPath == null || dstPath == null) return null;
+
+        // Evaluate condition first
+        if (z.getCond() != null) {
+            context.conditionCandidate = srcPath;
+            String condResult = z.getCond().accept(context, this);
+            context.conditionCandidate = null;
+            if (condResult == null) return null; // condition failed
+        }
+
+        Path src = Path.of(srcPath);
+        Path dst = Path.of(dstPath).resolve(src.getFileName().toString() + ".zip");
+
+        // Only allow directories to be zipped
+        if (!Files.isDirectory(src)) return null;
+
+        try {
+            zipDirectory(src, dst);
+        } catch (IOException e) {
+            context.errors.append("Failed to zip directory ").append(srcPath)
+                    .append(" to ").append(dstPath).append("\n");
+        }
+
+        return null;
+    }
+
+    @Override
+    public String visit(EvalContext context, Unzip u) {
+        if (u.getSrc() == null || u.getDst() == null) return null;
+
+        String srcPath = u.getSrc().accept(context, this);
+        String dstPath = u.getDst().accept(context, this);
+
+        if (srcPath == null || dstPath == null) return null;
+
+        // Evaluate condition first
+        if (u.getCond() != null) {
+            context.conditionCandidate = srcPath;
+            String condResult = u.getCond().accept(context, this);
+            context.conditionCandidate = null;
+            if (condResult == null) return null; // condition failed
+        }
+
+        Path src = Path.of(srcPath);
+        Path dst = Path.of(dstPath);
+
+        // Only allow .zip files to be unzipped
+        if (!Files.isRegularFile(src) || !srcPath.toLowerCase().endsWith(".zip")) return null;
+
+        try {
+            unzipFile(src, dst);
+        } catch (IOException e) {
+            context.errors.append("Failed to unzip file ").append(srcPath)
+                    .append(" to ").append(dstPath).append("\n");
+        }
+
+        return null;
+    }
+
+    private void zipDirectory(Path folder, Path dst) throws IOException {
+        try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(dst))) {
+            Files.walk(folder)
+                    .filter(Files::isRegularFile)
+                    .forEach(path -> {
+                        ZipEntry entry = new ZipEntry(folder.relativize(path).toString());
+                        try {
+                            zos.putNextEntry(entry);
+                            Files.copy(path, zos);
+                            zos.closeEntry();
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+        }
+    }
+
+    private void unzipFile(Path src, Path dst) throws IOException {
+        try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(src))) {
+            ZipEntry entry;
+
+            // Determine root folder name from the zip file itself
+            String zipRoot = src.getFileName().toString();
+            if (zipRoot.endsWith(".zip")) zipRoot = zipRoot.substring(0, zipRoot.length() - 4);
+
+            Path rootFolderPath = dst.resolve(zipRoot);
+            Files.createDirectories(rootFolderPath); // ensure the root folder exists
+
+            while ((entry = zis.getNextEntry()) != null) {
+                Path outPath = rootFolderPath.resolve(entry.getName());
+
+                if (entry.isDirectory()) {
+                    Files.createDirectories(outPath);
+                } else {
+                    Files.createDirectories(outPath.getParent());
+                    Files.copy(zis, outPath, StandardCopyOption.REPLACE_EXISTING);
+                }
+
+                zis.closeEntry();
+            }
+        }
+    }
+
+
+
 
     @Override
     public String visit(EvalContext context, Contains c) {

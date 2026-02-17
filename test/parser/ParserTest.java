@@ -462,6 +462,99 @@ public class ParserTest {
         assertAST(expectedAST, input);
     }
 
+    @Test
+    void zipFile() {
+        String input = "ZIP FILE report.txt DIR archive/;";
+
+        Filepath file = new Filepath("report.txt");
+        Directory archive = new Directory("archive/");
+        Zip zip = new Zip(file, archive);
+        Program expectedAST = new Program(List.of(zip));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void zipDir() {
+        String input = "ZIP DIR project/ DIR archive/;";
+
+        Directory project = new Directory("project/");
+        Directory archive = new Directory("archive/");
+        Zip zip = new Zip(project, archive);
+        Program expectedAST = new Program(List.of(zip));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void zipVar() {
+        String input = "SET VAR foo DIR project/;" +
+                "ZIP VAR foo DIR archive/;";
+
+        Name foo = new Name("foo");
+        Directory project = new Directory("project/");
+        Set set = new Set(foo, project);
+        Directory archive = new Directory("archive/");
+        Zip zip = new Zip(foo, archive);
+        Program expectedAST = new Program(List.of(set, zip));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void zipIfEndsIn() {
+        String input = "ZIP DIR project/ DIR archive/ IF ENDS_IN .txt;";
+
+        Directory project = new Directory("project/");
+        Directory archive = new Directory("archive/");
+        EndsIn cond = new EndsIn(new Name(".txt"));
+        Zip zip = new Zip(project, archive, cond);
+        Program expectedAST = new Program(List.of(zip));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void unzipFile() {
+        String input = "UNZIP FILE archive.zip DIR unpacked/;";
+
+        Filepath archive = new Filepath("archive.zip");
+        Directory unpacked = new Directory("unpacked/");
+        Unzip unzip = new Unzip(archive, unpacked);
+        Program expectedAST = new Program(List.of(unzip));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void unzipVar() {
+        String input = "SET VAR foo FILE archive.zip;" +
+                "UNZIP VAR foo DIR unpacked/;";
+
+        Name foo = new Name("foo");
+        Filepath archive = new Filepath("archive.zip");
+        Set set = new Set(foo, archive);
+        Directory unpacked = new Directory("unpacked/");
+        Unzip unzip = new Unzip(foo, unpacked);
+        Program expectedAST = new Program(List.of(set, unzip));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void unzipIfContains() {
+        String input = "UNZIP FILE archive.zip DIR unpacked/ IF CONTAINS report;";
+
+        Filepath archive = new Filepath("archive.zip");
+        Directory unpacked = new Directory("unpacked/");
+        Contains cond = new Contains(new Name("report"));
+        Unzip unzip = new Unzip(archive, unpacked, cond);
+        Program expectedAST = new Program(List.of(unzip));
+
+        assertAST(expectedAST, input);
+    }
+
+
     void assertAST(Program expectedAST, String input) {
         FileSystemLexer lexer = new FileSystemLexer(CharStreams.fromString(input));
         for (Token token : lexer.getAllTokens()) {

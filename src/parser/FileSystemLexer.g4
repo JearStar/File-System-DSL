@@ -4,6 +4,8 @@ SET: 'SET' WS* -> mode(EXP_MODE);
 MOVE: 'MOVE' WS* -> mode(EXP_MODE);
 DELETE: 'DELETE' WS* -> mode(EXP_MODE);
 COPY: 'COPY' WS* -> mode(EXP_MODE);
+ZIP: 'ZIP' WS* -> mode(EXP_MODE);
+UNZIP: 'UNZIP' WS* -> mode(EXP_MODE);
 FOR: 'FOR' WS* -> mode(EXP_MODE);
 END: 'END' WS*;
 

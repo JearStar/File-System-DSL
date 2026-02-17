@@ -1,0 +1,1 @@
+ZIP DIR {{SOURCE_DIR}} DIR {{DEST_DIR}};

@@ -20,4 +20,6 @@ public interface FileManagementLangVisitor<C,T> {
     T visit(C context, AndCondition a);
     T visit(C context, NotCondition n);
     T visit(C context, Copy c);
+    T visit(C context, Zip z);
+    T visit(C context, Unzip u);
 }

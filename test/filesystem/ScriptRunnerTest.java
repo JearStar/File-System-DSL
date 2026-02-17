@@ -794,6 +794,136 @@ public class ScriptRunnerTest {
 
         System.out.println("✅ NOT condition copy test passed!");
     }
+    @Test
+    void testBasicZip() throws Exception {
+        System.out.println("\n🔧 TEST: Basic zip directory");
+
+        // 1. Create a directory with some files
+        Path dirToZip = testFs.createDirectory("my_folder");
+        testFs.createFile("my_folder/file1.txt");
+        testFs.createFile("my_folder/file2.log");
+
+        // 2. Destination directory where the zip will be created
+        Path zipDest = testFs.getRoot();
+
+        // 3. Create the script for basic zip using placeholders
+        Path scriptFile = createTestScript("basic_zip.dsl",
+                "{{SOURCE_DIR}}", dirToZip.toString(),
+                "{{DEST_DIR}}", zipDest.toString()
+        );
+
+        // 4. Run the script
+        runScript(scriptFile.toString());
+
+        // 5. Verify that the zip file exists in the destination
+        Path expectedZip = zipDest.resolve("my_folder.zip");
+        assertTrue(Files.exists(expectedZip), "Zip file should exist");
+
+        System.out.println("✅ Basic zip test passed!");
+    }
+
+    @Test
+    void testForLoopZipDirectoryOnly() throws Exception {
+        System.out.println("\n🔧 TEST: For-loop zip only directories, skip files");
+
+        // Create source directory with subdirectories and a file
+        Path srcDir = testFs.createDirectory("src_folder");
+        Path subDir1 = testFs.createDirectory("src_folder/sub1");
+        Path subDir2 = testFs.createDirectory("src_folder/sub2");
+        Path fileInSrc = testFs.createFile("src_folder/file_in_root.txt"); // this should NOT be zipped
+
+        testFs.createFile("src_folder/sub1/file1.txt");
+        testFs.createFile("src_folder/sub2/file2.txt");
+
+        Path destDir = testFs.createDirectory("dest_folder");
+
+        // Create the DSL script
+        Path scriptFile = createTestScript("for_loop_zip.dsl",
+                "{{SOURCE_DIR}}", srcDir.toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        // Run the DSL script
+        runScript(scriptFile.toString());
+
+        // Verify that only directories were zipped
+        Path expectedZip1 = destDir.resolve("sub1.zip");
+        Path expectedZip2 = destDir.resolve("sub2.zip");
+        Path unexpectedZip = destDir.resolve("file_in_root.txt.zip");
+
+        assertTrue(Files.exists(expectedZip1), "sub1.zip should exist in destination");
+        assertTrue(Files.exists(expectedZip2), "sub2.zip should exist in destination");
+        assertFalse(Files.exists(unexpectedZip), "Plain files in source folder should NOT be zipped");
+
+        System.out.println("✅ For-loop zip directory-only test passed!");
+    }
+
+    @Test
+    void testZipAndUnzipNestedDirectoriesOnlyExtended() throws Exception {
+        System.out.println("\n🔧 TEST: ZIP and UNZIP nested directories only (extended)");
+
+        // 1️⃣ Create source files and directories
+        Path srcDir = testFs.createDirectory("src");
+
+        // Top-level directories
+        Path subDir1 = testFs.createDirectory("src/subdir1");
+        Path subDir2 = testFs.createDirectory("src/subdir2");
+
+        // Nested subdirectory inside subDir2
+        Path nestedSubDir = testFs.createDirectory("src/subdir2/nested");
+
+        // Files directly under src (should not be zipped)
+        Path file1 = testFs.createFile("src/file1.txt", 10);
+        Path file2 = testFs.createFile("src/file2.txt", 10);
+
+        // Files inside subdir1
+        Path fileInSubDir1 = testFs.createFile("src/subdir1/fileA.txt", 10);
+
+        // Files inside subdir2
+        Path fileInSubDir2Top = testFs.createFile("src/subdir2/fileC.txt", 10);
+        Path fileInNested = testFs.createFile("src/subdir2/nested/fileB.txt", 10);
+        Path fileInNested2 = testFs.createFile("src/subdir2/nested/fileD.txt", 10);
+
+        // Write actual content
+        Files.writeString(file1, "Hello World");
+        Files.writeString(file2, "DSL Test");
+        Files.writeString(fileInSubDir1, "Content A");
+        Files.writeString(fileInNested, "Content B");
+        Files.writeString(fileInNested2, "Content D");
+        Files.writeString(fileInSubDir2Top, "Content C");
+
+        // Create zip and unzip destination directories
+        Path zipDest = testFs.createDirectory("zip_dest");
+        Path unzipDest = testFs.createDirectory("unzip_dest");
+
+        // Create the DSL script (zip + unzip)
+        Path scriptFile = createTestScript("zip_unzip.dsl",
+                "{{SOURCE_DIR}}", srcDir.toString(),
+                "{{ZIP_DEST}}", zipDest.toString(),
+                "{{UNZIP_DEST}}", unzipDest.toString()
+        );
+
+        // Run the DSL script
+        runScript(scriptFile.toString());
+
+        // Verify that ZIP files exist in zipDest (only directories get zipped)
+        assertTrue(testFs.fileExists("zip_dest/subdir1.zip"), "subdir1 should be zipped");
+        assertTrue(testFs.fileExists("zip_dest/subdir2.zip"), "subdir2 should be zipped");
+
+        // Verify unzipped directories and files
+        assertEquals("Content A", Files.readString(unzipDest.resolve("subdir1/fileA.txt")));
+
+        assertEquals("Content C", Files.readString(unzipDest.resolve("subdir2/fileC.txt")));
+        assertEquals("Content B", Files.readString(unzipDest.resolve("subdir2/nested/fileB.txt")));
+        assertEquals("Content D", Files.readString(unzipDest.resolve("subdir2/nested/fileD.txt")));
+
+        // Files directly under src should NOT be unzipped
+        assertFalse(Files.exists(unzipDest.resolve("file1.txt")), "File1 should not be unzipped");
+        assertFalse(Files.exists(unzipDest.resolve("file2.txt")), "File2 should not be unzipped");
+
+        System.out.println("✅ ZIP + UNZIP nested directories-only extended test passed!");
+    }
+
 
 
 }

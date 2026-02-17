@@ -55,6 +55,38 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
         }
     }
 
+    @Override
+    public Zip visitZip(FileSystemParser.ZipContext ctx) {
+        if (ctx.if_() != null) {
+            return new Zip(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this),
+                    (Condition) ctx.if_().accept(this)
+            );
+        } else {
+            return new Zip(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this)
+            );
+        }
+    }
+
+    @Override
+    public Unzip visitUnzip(FileSystemParser.UnzipContext ctx) {
+        if (ctx.if_() != null) {
+            return new Unzip(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this),
+                    (Condition) ctx.if_().accept(this)
+            );
+        } else {
+            return new Unzip(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this)
+            );
+        }
+    }
+
 
     @Override
     public Delete visitDelete(FileSystemParser.DeleteContext ctx) {
