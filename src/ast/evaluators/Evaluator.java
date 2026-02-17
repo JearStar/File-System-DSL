@@ -115,6 +115,44 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
 
     @Override
+    public String visit(EvalContext context, Copy c) {
+        if (c.getSrc() == null) {
+            context.errors.append("Src is null in copy\n");
+            return null;
+        }
+        if (c.getDst() == null) {
+            context.errors.append("Dst is null in copy\n");
+            return null;
+        }
+
+        // Resolve source and destination
+        String src = c.getSrc().accept(context, this);
+        String dst = c.getDst().accept(context, this);
+
+        if (src == null || dst == null || src.equals(dst)) return null;
+
+        // Evaluate condition if present
+        if (c.getCond() != null) {
+            context.conditionCandidate = src;
+            String condResult = c.getCond().accept(context, this);
+            context.conditionCandidate = null;
+            if (condResult == null) return null;
+        }
+
+        try {
+            copyRecursive(Path.of(src), Path.of(dst).resolve(Path.of(src).getFileName()));
+        } catch (IOException e) {
+            context.errors.append("Failed to copy ")
+                    .append(src)
+                    .append(" to ")
+                    .append(dst)
+                    .append("\n");
+        }
+
+        return null;
+    }
+
+    @Override
     public String visit(EvalContext context, Move m) {
         if (m.getSrc() == null) {
             context.errors.append("Src is null in move\n");
@@ -129,46 +167,20 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
         String src = m.getSrc().accept(context, this);
         String dst = m.getDst().accept(context, this);
 
-        if (src == null || dst == null) return null;
-        if (src.equals(dst)) return null;
+        if (src == null || dst == null || src.equals(dst)) return null;
 
         // If there is a condition, evaluate it first
         if (m.getCond() != null) {
             context.conditionCandidate = src;
-
             String condResult = m.getCond().accept(context, this);
-
             context.conditionCandidate = null;
-
-            // If condition failed (returned null), do not move
             if (condResult == null) return null;
         }
 
-        // Perform move
         try {
-            Path targetPath = Path.of(dst).resolve(Path.of(src).getFileName());
-            int counter = 1;
-
-            // If a file already exists at target, append _1, _2, etc.
-            while (Files.exists(targetPath)) {
-                String fileName = Path.of(src).getFileName().toString();
-                int dotIndex = fileName.lastIndexOf('.');
-                String name, ext;
-                if (dotIndex > 0) {
-                    name = fileName.substring(0, dotIndex);
-                    ext = fileName.substring(dotIndex); // includes the dot
-                } else {
-                    name = fileName;
-                    ext = "";
-                }
-                targetPath = Path.of(dst).resolve(name + "_" + counter + ext);
-                counter++;
-            }
-
-            Files.move(Path.of(src), targetPath);
+            moveRecursive(Path.of(src), Path.of(dst));
         } catch (IOException e) {
-            context.errors
-                    .append("Failed to move ")
+            context.errors.append("Failed to move ")
                     .append(src)
                     .append(" to ")
                     .append(dst)
@@ -177,6 +189,46 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         return null;
     }
+
+// --- Helper Methods ---
+
+    private void copyRecursive(Path src, Path dst) throws IOException {
+        if (Files.isDirectory(src)) {
+            if (!Files.exists(dst)) Files.createDirectories(dst);
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(src)) {
+                for (Path entry : stream) {
+                    copyRecursive(entry, dst.resolve(entry.getFileName()));
+                }
+            }
+        } else {
+            Path targetPath = dst;
+            int counter = 1;
+            while (Files.exists(targetPath)) {
+                String fileName = src.getFileName().toString();
+                int dotIndex = fileName.lastIndexOf('.');
+                String name = dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
+                String ext = dotIndex > 0 ? fileName.substring(dotIndex) : "";
+                targetPath = dst.getParent().resolve(name + "_" + counter + ext);
+                counter++;
+            }
+            Files.copy(src, targetPath);
+        }
+    }
+
+    private void moveRecursive(Path src, Path dst) throws IOException {
+        Path targetPath = dst.resolve(src.getFileName());
+        if (Files.exists(targetPath)) {
+            int counter = 1;
+            String baseName = src.getFileName().toString();
+            while (Files.exists(targetPath)) {
+                targetPath = dst.resolve(baseName + "_" + counter);
+                counter++;
+            }
+        }
+
+        Files.move(src, targetPath);
+    }
+
 
     private long computeSize(Path path) throws IOException {
         if (Files.isDirectory(path)) {

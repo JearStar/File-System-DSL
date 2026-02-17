@@ -19,4 +19,5 @@ public interface FileManagementLangVisitor<C,T> {
     T visit(C context, OrCondition o);
     T visit(C context, AndCondition a);
     T visit(C context, NotCondition n);
+    T visit(C context, Copy c);
 }

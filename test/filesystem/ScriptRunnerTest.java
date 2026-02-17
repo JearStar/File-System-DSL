@@ -476,4 +476,324 @@ public class ScriptRunnerTest {
         System.out.println("✅ Complex boolean move test passed!");
     }
 
+    @Test
+    void testBasicCopy() throws Exception {
+        System.out.println("\n🔧 TEST: Basic file copy");
+
+        Path sourceFile = testFs.createFile("document.txt");
+        Path destDir = testFs.createDirectory("backup");
+
+        Path scriptFile = createTestScript("basic_copy.dsl",
+                "{{SOURCE_PATH}}", sourceFile.toString(),
+                "{{DEST_PATH}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify file exists in destination AND source still exists
+        assertTrue(Files.exists(destDir.resolve("document.txt")), "File should exist in destination");
+        assertTrue(Files.exists(sourceFile), "Source file should still exist");
+
+        System.out.println("✅ Basic copy test passed!");
+    }
+
+    @Test
+    void testCopyIfEndsIn() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with ENDS_IN");
+
+        testFs.createTestFiles(
+                "document.txt",
+                "notes.txt",
+                "image.jpg",
+                "data.txt",
+                "script.sh"
+        );
+
+        Path destDir = testFs.createDirectory("text_copies");
+
+        Path scriptFile = createTestScript("conditional_ends_in_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString(),
+                "{{EXTENSION}}", ".txt"
+        );
+
+        runScript(scriptFile.toString());
+
+        // Only .txt files copied
+        assertTrue(testFs.fileExists("text_copies/document.txt"));
+        assertTrue(testFs.fileExists("text_copies/notes.txt"));
+        assertTrue(testFs.fileExists("text_copies/data.txt"));
+
+        // Original files still exist
+        assertTrue(testFs.fileExists("document.txt"));
+        assertTrue(testFs.fileExists("notes.txt"));
+        assertTrue(testFs.fileExists("data.txt"));
+
+        // Non-matching files remain unaffected
+        assertTrue(testFs.fileExists("image.jpg"));
+        assertTrue(testFs.fileExists("script.sh"));
+
+        System.out.println("✅ ENDS_IN copy test passed!");
+    }
+
+    @Test
+    void testCopyIfContains() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with CONTAINS");
+
+        testFs.createTestFiles(
+                "apple.txt",
+                "banana.txt",
+                "grape_apple.doc",
+                "orange.pdf",
+                "pineapple.jpg"
+        );
+
+        Path destDir = testFs.createDirectory("contains_copies");
+
+        Path scriptFile = createTestScript("conditional_contains_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString(),
+                "{{PATTERN}}", "apple"
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify files containing "apple" are copied
+        assertTrue(testFs.fileExists("contains_copies/apple.txt"));
+        assertTrue(testFs.fileExists("contains_copies/grape_apple.doc"));
+        assertTrue(testFs.fileExists("contains_copies/pineapple.jpg"));
+
+        // Original files remain
+        assertTrue(testFs.fileExists("apple.txt"));
+        assertTrue(testFs.fileExists("grape_apple.doc"));
+        assertTrue(testFs.fileExists("pineapple.jpg"));
+
+        // Non-matching files remain unaffected
+        assertTrue(testFs.fileExists("banana.txt"));
+        assertTrue(testFs.fileExists("orange.pdf"));
+
+        System.out.println("✅ CONTAINS copy test passed!");
+    }
+
+    @Test
+    void testCopyIfOrCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with OR");
+
+        testFs.createTestFiles(
+                "apple.txt",
+                "banana.txt",
+                "apricot.doc",
+                "cherry.pdf"
+        );
+
+        Path destDir = testFs.createDirectory("or_copies");
+
+        Path scriptFile = createTestScript("or_condition_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify OR condition files copied
+        assertTrue(testFs.fileExists("or_copies/apple.txt"));
+        assertTrue(testFs.fileExists("or_copies/apricot.doc"));
+        assertTrue(testFs.fileExists("or_copies/banana.txt"));
+
+        // Original files remain
+        assertTrue(testFs.fileExists("apple.txt"));
+        assertTrue(testFs.fileExists("apricot.doc"));
+        assertTrue(testFs.fileExists("banana.txt"));
+        assertTrue(testFs.fileExists("cherry.pdf"));
+
+        System.out.println("✅ OR condition copy test passed!");
+    }
+
+    @Test
+    void testCopyComplexBoolean() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with NOT + AND + OR");
+
+        testFs.createTestFiles(
+                "apple.txt",
+                "banana.log",
+                "apricot.doc",
+                "cherry.txt",
+                "fileA.txt",
+                "fileB.log"
+        );
+
+        Path destDir = testFs.createDirectory("complex_copies");
+
+        Path scriptFile = createTestScript("complex_condition_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Files copied according to boolean logic
+        assertTrue(testFs.fileExists("complex_copies/banana.log"));
+        assertTrue(testFs.fileExists("complex_copies/apricot.doc"));
+        assertTrue(testFs.fileExists("complex_copies/apple.txt"));
+        assertTrue(testFs.fileExists("complex_copies/fileB.log"));
+
+        // Original files remain
+        assertTrue(testFs.fileExists("apple.txt"));
+        assertTrue(testFs.fileExists("banana.log"));
+        assertTrue(testFs.fileExists("apricot.doc"));
+        assertTrue(testFs.fileExists("cherry.txt"));
+        assertTrue(testFs.fileExists("fileA.txt"));
+        assertTrue(testFs.fileExists("fileB.log"));
+
+        System.out.println("✅ Complex boolean copy test passed!");
+    }
+
+    @Test
+    void testCopyIfStartsWith() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with STARTS_WITH");
+
+        testFs.createTestFiles(
+                "move_me.txt",
+                "move_this_too.txt",
+                "keep_me.jpg",
+                "dont_move.pdf",
+                "move_also.doc"
+        );
+
+        Path destDir = testFs.createDirectory("starts_with_copies");
+
+        Path scriptFile = createTestScript("conditional_starts_with_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString(),
+                "{{PATTERN}}", "move"
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify - only files starting with "move" are copied
+        assertTrue(testFs.fileExists("starts_with_copies/move_me.txt"));
+        assertTrue(testFs.fileExists("starts_with_copies/move_this_too.txt"));
+        assertTrue(testFs.fileExists("starts_with_copies/move_also.doc"));
+
+        // Original files should remain
+        assertTrue(testFs.fileExists("move_me.txt"));
+        assertTrue(testFs.fileExists("move_this_too.txt"));
+        assertTrue(testFs.fileExists("move_also.doc"));
+
+        // Non-matching files should remain in source
+        assertTrue(testFs.fileExists("keep_me.jpg"));
+        assertTrue(testFs.fileExists("dont_move.pdf"));
+
+        System.out.println("✅ STARTS_WITH copy test passed!");
+    }
+
+    @Test
+    void testCopyIfIsFileOrIsDirectory() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with IS_FILE and IS_DIRECTORY");
+
+        Path srcDir = testFs.createDirectory("src_copy");
+
+        // Files and directories inside source
+        testFs.createFile("src_copy/file1.txt");
+        testFs.createFile("src_copy/file2.log");
+        testFs.createDirectory("src_copy/dir1");
+        testFs.createDirectory("src_copy/dir2");
+        testFs.createFile("src_copy/dir1/inside.txt");
+
+        Path filesDest = testFs.createDirectory("files_dest_copy");
+        Path dirsDest = testFs.createDirectory("dirs_dest_copy");
+
+        Path scriptFile = createTestScript("is_file_directory_copy.dsl",
+                "{{SRC_DIR}}", srcDir.toString(),
+                "{{FILES_DEST}}", filesDest.toString(),
+                "{{DIRS_DEST}}", dirsDest.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Assertions for files
+        assertTrue(testFs.fileExists("files_dest_copy/file1.txt"));
+        assertTrue(testFs.fileExists("files_dest_copy/file2.log"));
+
+        // Assertions for directories
+        assertTrue(testFs.fileExists("dirs_dest_copy/dir1"));
+        assertTrue(testFs.fileExists("dirs_dest_copy/dir1/inside.txt"));
+        assertTrue(testFs.fileExists("dirs_dest_copy/dir2"));
+
+        // Original files and directories remain
+        assertTrue(testFs.fileExists("src_copy/file1.txt"));
+        assertTrue(testFs.fileExists("src_copy/file2.log"));
+        assertTrue(testFs.fileExists("src_copy/dir1"));
+        assertTrue(testFs.fileExists("src_copy/dir2"));
+
+        System.out.println("✅ IS_FILE and IS_DIRECTORY copy test passed!");
+    }
+
+    @Test
+    void testCopyIfAndCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with AND");
+
+        testFs.createTestFiles(
+                "file1.txt",
+                "file2.log",
+                "file3.txt",
+                "another.txt"
+        );
+
+        Path destDir = testFs.createDirectory("and_copies");
+
+        Path scriptFile = createTestScript("and_condition_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Only files satisfying both conditions are copied
+        assertTrue(testFs.fileExists("and_copies/file1.txt"));
+        assertTrue(testFs.fileExists("and_copies/file3.txt"));
+
+        // Original files remain
+        assertTrue(testFs.fileExists("file1.txt"));
+        assertTrue(testFs.fileExists("file3.txt"));
+        assertTrue(testFs.fileExists("file2.log"));
+        assertTrue(testFs.fileExists("another.txt"));
+
+        System.out.println("✅ AND condition copy test passed!");
+    }
+
+    @Test
+    void testCopyIfNotCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional copy with NOT");
+
+        testFs.createTestFiles(
+                "file1.txt",
+                "file2.log",
+                "file3.txt",
+                "file4.doc"
+        );
+
+        Path destDir = testFs.createDirectory("not_copies");
+
+        Path scriptFile = createTestScript("not_condition_copy.dsl",
+                "{{SOURCE_DIR}}", testFs.getRoot().toString(),
+                "{{DEST_DIR}}", destDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Only files NOT ending in .txt are copied
+        assertTrue(testFs.fileExists("not_copies/file2.log"));
+        assertTrue(testFs.fileExists("not_copies/file4.doc"));
+
+        // Original files remain
+        assertTrue(testFs.fileExists("file1.txt"));
+        assertTrue(testFs.fileExists("file3.txt"));
+        assertTrue(testFs.fileExists("file2.log"));
+        assertTrue(testFs.fileExists("file4.doc"));
+
+        System.out.println("✅ NOT condition copy test passed!");
+    }
+
+
 }

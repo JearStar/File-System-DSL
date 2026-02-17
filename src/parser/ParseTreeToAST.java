@@ -39,6 +39,22 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
                     (Destination) ctx.destination().accept(this));
         }
     }
+    @Override
+    public Copy visitCopy(FileSystemParser.CopyContext ctx) {
+        if (ctx.if_() != null) {
+            return new Copy(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this),
+                    (Condition) ctx.if_().accept(this)
+            );
+        } else {
+            return new Copy(
+                    (Exp) ctx.exp().accept(this),
+                    (Destination) ctx.destination().accept(this)
+            );
+        }
+    }
+
 
     @Override
     public Delete visitDelete(FileSystemParser.DeleteContext ctx) {

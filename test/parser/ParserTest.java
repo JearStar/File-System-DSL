@@ -138,6 +138,79 @@ public class ParserTest {
     }
 
     @Test
+    void copyFile() {
+        String input = "COPY FILE text.txt DIR foo/;";
+
+        Filepath filepath = new Filepath("text.txt");
+        Directory directory = new Directory("foo/");
+        Copy copy = new Copy(filepath, directory);
+        Program expectedAST = new Program(List.of(copy));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void copyDir() {
+        String input = "COPY DIR foo/ DIR bar/;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        Copy copy = new Copy(foo, bar);
+        Program expectedAST = new Program(List.of(copy));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void copyVar() {
+        String input = "SET VAR foo DIR foo/;" +
+                "COPY VAR foo DIR bar/;";
+
+        Name foo = new Name("foo");
+        Directory fooDir = new Directory("foo/");
+        Set set = new Set(foo, fooDir);
+        Directory bar = new Directory("bar/");
+        Copy copy = new Copy(foo, bar);
+        Program expectedAST = new Program(List.of(set, copy));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void copyIfEndsIn() {
+        String input = "COPY FILE foo.txt DIR bar/ IF ENDS_IN .txt;";
+
+        Filepath file = new Filepath("foo.txt");
+        Directory dir = new Directory("bar/");
+        EndsIn cond = new EndsIn(new Name(".txt"));
+        Copy copy = new Copy(file, dir, cond);
+        Program expectedAST = new Program(List.of(copy));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void copyIfComplexCondition() {
+        String input = "COPY FILE foo.txt DIR bar/ IF NOT ENDS_IN .txt OR STARTS_WITH f AND IS_FILE;";
+
+        Filepath file = new Filepath("foo.txt");
+        Directory dir = new Directory("bar/");
+
+        EndsIn ends = new EndsIn(new Name(".txt"));
+        NotCondition notEnds = new NotCondition(ends);
+        StartsWith starts = new StartsWith(new Name("f"));
+        IsFile isFile = new IsFile();
+        AndCondition andCond = new AndCondition(starts, isFile);
+        OrCondition orCond = new OrCondition(notEnds, andCond);
+
+        Copy copy = new Copy(file, dir, orCond);
+
+        Program expectedAST = new Program(List.of(copy));
+        assertAST(expectedAST, input);
+    }
+
+
+    @Test
     void deleteFile() {
         String input = "DELETE FILE bar/file.txt;";
 
@@ -332,7 +405,7 @@ public class ParserTest {
     void forLoopInDir() {
         String input = "FOR VAR file IN DIR foo/ DO " +
                 "DELETE VAR file;" +
-                "END";
+                "END;";
 
         Name file = new Name("file");
         Directory directory = new Directory("foo/");
@@ -348,7 +421,7 @@ public class ParserTest {
         String input = "SET VAR foo DIR foo/;" +
                 "FOR VAR file IN VAR foo DO " +
                 "DELETE VAR file;" +
-                "END";
+                "END;";
 
         Name foo = new Name("foo");
         Directory directory = new Directory("foo/");
