@@ -64,24 +64,32 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
                 statements);
     }
 
-//    @Override
-//    public Condition visitCondition(FileSystemParser.ConditionContext ctx) {
-//        return (Condition) visitChildren(ctx);
-//    }
     @Override
-    public Condition visitOrExpr(FileSystemParser.OrExprContext ctx) {
-        // left side
-        Condition left = (Condition) ctx.conditionExpr().accept(this);
-        // right side
-        Condition right = (Condition) ctx.conditionTerm().accept(this);
-        return new OrCondition(left, right);
+    public Condition visitOrExprList(FileSystemParser.OrExprListContext ctx) {
+        // Start with the first conditionTerm
+        Condition result = (Condition) ctx.conditionTerm(0).accept(this);
+
+        // Combine all remaining terms with OR
+        for (int i = 1; i < ctx.conditionTerm().size(); i++) {
+            Condition next = (Condition) ctx.conditionTerm(i).accept(this);
+            result = new OrCondition(result, next);
+        }
+
+        return result;
     }
 
     @Override
-    public Condition visitAndExpr(FileSystemParser.AndExprContext ctx) {
-        Condition left = (Condition) ctx.conditionTerm().accept(this);
-        Condition right = (Condition) ctx.conditionFactor().accept(this);
-        return new AndCondition(left, right);
+    public Condition visitAndExprList(FileSystemParser.AndExprListContext ctx) {
+        // Start with the first conditionFactor
+        Condition result = (Condition) ctx.conditionFactor(0).accept(this);
+
+        // Combine all remaining factors with AND
+        for (int i = 1; i < ctx.conditionFactor().size(); i++) {
+            Condition next = (Condition) ctx.conditionFactor(i).accept(this);
+            result = new AndCondition(result, next);
+        }
+
+        return result;
     }
 
     @Override

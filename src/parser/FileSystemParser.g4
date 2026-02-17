@@ -11,13 +11,11 @@ for: FOR varname IN destination DO statement+ END SEMICOLON;
 if: IF conditionExpr;
 
 conditionExpr
-    : conditionExpr OR conditionTerm   # OrExpr
-    | conditionTerm                    # SingleExpr
+    : conditionTerm (OR conditionTerm)*       # OrExprList
     ;
 
 conditionTerm
-    : conditionTerm AND conditionFactor   # AndExpr
-    | conditionFactor                     # SingleTerm
+    : conditionFactor (AND conditionFactor)*  # AndExprList
     ;
 
 conditionFactor
@@ -25,6 +23,7 @@ conditionFactor
     | LPAREN conditionExpr RPAREN         # Parens
     | atomicCondition                     # AtomicCond
     ;
+
 
 atomicCondition: ends | starts | contains | size | isFile | isDirectory;
 
