@@ -1,12 +1,9 @@
 # This is Group 9's project.
 
-## Running the DSL Scripts in IntelliJ
-For Intellij to correctly use the correct input script file, you need to add an argument to your IntelliJ run configuration.
-
-In IntelliJ, go to Run > Edit Configurations and under Build and Run for Main, input
-
+## Instructions For Running Program
+1. Download the JAR file
+2. Write your script and save it
+3. In your command line interface, execute the JAR file by passing the script path as an argument
 ```
-DSLScripts/input
+java -jar FSScriptRunner.jar <script path>
 ```
-
-to use the file called `input` inside of `DSLScripts/` in the project root folder.
