@@ -9,6 +9,7 @@ UNZIP: 'UNZIP' WS* -> mode(EXP_MODE);
 FOR: 'FOR' WS* -> mode(EXP_MODE);
 LIST: 'LIST' WS* -> mode(EXP_MODE);
 PRINT: 'PRINT' WS* -> mode(EXP_MODE);
+MKDIR: 'MKDIR' WS* -> mode(EXP_MODE);
 END: 'END' WS*;
 
 SEMICOLON: ';';

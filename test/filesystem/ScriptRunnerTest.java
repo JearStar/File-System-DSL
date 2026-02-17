@@ -1009,6 +1009,68 @@ public class ScriptRunnerTest {
 
         System.out.println("✅ Loop move + conditional print test passed!");
     }
+    @Test
+    void testBasicMkdir() throws Exception {
+        System.out.println("\n🔧 TEST: Basic MKDIR");
 
+        // We will create a directory inside the test root
+        String newDirName = "new_folder_via_dsl";
+        Path expectedPath = testFs.getRoot().resolve(newDirName);
 
+        // Ensure it doesn't exist before we start
+        assertFalse(Files.exists(expectedPath), "Directory should not exist before script runs");
+
+        Path scriptFile = createTestScript("basic_mkdir.dsl",
+                "{{NEW_DIR_PATH}}", expectedPath.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify result
+        assertTrue(Files.exists(expectedPath), "Directory should have been created");
+        assertTrue(Files.isDirectory(expectedPath), "Path should be a directory, not a file");
+
+        System.out.println("✅ Basic MKDIR test passed!");
+    }
+
+    @Test
+    void testConditionalMkdir() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional MKDIR (Idempotency)");
+
+        Path existingDir = testFs.createDirectory("already_here");
+
+        Path scriptFile = createTestScript("conditional_mkdir.dsl",
+                "{{DIR_PATH}}", existingDir.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        assertTrue(Files.exists(existingDir));
+
+        System.out.println("✅ Conditional MKDIR test passed!");
+    }
+
+    @Test
+    void testMkdirViaVar() throws Exception {
+        System.out.println("\n🔧 TEST: MKDIR using a variable");
+
+        // Define the path we want to create
+        String folderName = "dynamic_folder";
+        Path expectedPath = testFs.getRoot().resolve(folderName);
+
+        assertFalse(Files.exists(expectedPath), "Folder should not exist yet.");
+
+        // Create script using placeholders
+        Path scriptFile = createTestScript("mkdir_variable.dsl",
+                "{{VAR_PATH}}", expectedPath.toString()
+        );
+
+        runScript(scriptFile.toString());
+
+        // Verify
+        assertTrue(Files.exists(expectedPath), "Directory should have been created via variable lookup");
+        assertTrue(Files.isDirectory(expectedPath));
+
+        System.out.println("✅ MKDIR via variable test passed!");
+    }
 }

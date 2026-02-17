@@ -21,9 +21,6 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
     public String visit(EvalContext context, Program p) {
         for (Statement s : p.getStatements()) {
             s.accept(context, this);
-            if (!context.errors.isEmpty()) {
-                break;
-            }
         }
         return null;
     }
@@ -42,30 +39,32 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
     @Override
     public String visit(EvalContext context, Filepath f) {
         Path path = Paths.get(f.getPath());
-        if (!Files.exists(path)) {
-            context.errors.append("File does not exist: ").append(path).append("\n");
+        // Only error if it's actually a directory (collision)
+        if (Files.exists(path) && Files.isDirectory(path)) {
+            context.errors.append(path).append(" is a directory, but a file was expected\n");
             return null;
         }
-        if (!Files.isRegularFile(path)) {
-            context.errors.append(path).append(" is not a file").append("\n");
-            return null;
-        }
-        System.out.println("Valid file path: " + path);
         return f.getPath();
     }
 
+//    @Override
+//    public String visit(EvalContext context, Directory d) {
+//        Path path = Paths.get(d.getPath());
+//        if (!Files.exists(path)) {
+//            context.errors.append("Directory does not exist: ").append(path).append("\n");
+//            return null;
+//        }
+//        if (!Files.isDirectory(path)) {
+//            context.errors.append(path).append(" is not a directory").append("\n");
+//            return null;
+//        }
+//        System.out.println("Valid directory path: " + path);
+//        return d.getPath();
+//    }
     @Override
     public String visit(EvalContext context, Directory d) {
-        Path path = Paths.get(d.getPath());
-        if (!Files.exists(path)) {
-            context.errors.append("Directory does not exist: ").append(path).append("\n");
-            return null;
-        }
-        if (!Files.isDirectory(path)) {
-            context.errors.append(path).append(" is not a directory").append("\n");
-            return null;
-        }
-        System.out.println("Valid directory path: " + path);
+        // We stop checking for existence here.
+        // We just return the path so the command can decide what to do with it.
         return d.getPath();
     }
 
@@ -134,6 +133,11 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         if (src == null || dst == null || src.equals(dst)) return null;
 
+        if (!Files.exists(Path.of(src))) {
+            context.errors.append("Source does not exist: ").append(src).append("\n");
+            return null;
+        }
+
         // Evaluate condition if present
         if (c.getCond() != null) {
             context.conditionCandidate = src;
@@ -156,6 +160,36 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
     }
 
     @Override
+    public String visit(EvalContext context, Mkdir m) {
+        // 1. Get the path string (e.g., "new_folder")
+        String dstPath = m.getDst().accept(context, this);
+        if (dstPath == null) return null; // Variable undefined error
+
+        Path path = Paths.get(dstPath);
+
+        // 2. Evaluate the optional IF condition
+        if (m.getCond() != null) {
+            context.conditionCandidate = dstPath;
+            String condResult = m.getCond().accept(context, this);
+            context.conditionCandidate = null;
+            if (condResult == null) return null;
+        }
+
+        // 3. Execution Logic
+        try {
+            if (!Files.exists(path)) {
+                Files.createDirectories(path);
+                System.out.println("Created directory: " + dstPath);
+            } else if (!Files.isDirectory(path)) {
+                context.errors.append("Path exists but is a file: ").append(dstPath).append("\n");
+            }
+        } catch (IOException e) {
+            context.errors.append("IO Error creating directory: ").append(dstPath).append("\n");
+        }
+        return null;
+    }
+
+    @Override
     public String visit(EvalContext context, Move m) {
         if (m.getSrc() == null) {
             context.errors.append("Src is null in move\n");
@@ -171,6 +205,11 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
         String dst = m.getDst().accept(context, this);
 
         if (src == null || dst == null || src.equals(dst)) return null;
+
+        if (!Files.exists(Path.of(src))) {
+            context.errors.append("Source does not exist: ").append(src).append("\n");
+            return null;
+        }
 
         // If there is a condition, evaluate it first
         if (m.getCond() != null) {
@@ -391,6 +430,11 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         if (srcPath == null || dstPath == null) return null;
 
+        if (!Files.exists(Path.of(srcPath)) || !Files.isDirectory(Path.of(srcPath))) {
+            context.errors.append("ZIP source directory does not exist: ").append(srcPath).append("\n");
+            return null;
+        }
+
         // Evaluate condition first
         if (z.getCond() != null) {
             context.conditionCandidate = srcPath;
@@ -424,6 +468,11 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         if (srcPath == null || dstPath == null) return null;
 
+        if (!Files.exists(Path.of(dstPath)) || !Files.isDirectory(Path.of(dstPath))) {
+            context.errors.append("Unzip destination directory does not exist: ").append(srcPath).append("\n");
+            return null;
+        }
+
         // Evaluate condition first
         if (u.getCond() != null) {
             context.conditionCandidate = srcPath;
@@ -434,6 +483,11 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         Path src = Path.of(srcPath);
         Path dst = Path.of(dstPath);
+
+        if (!Files.exists(Path.of(srcPath))) {
+            context.errors.append("File to UNZIP does not exist: ").append(srcPath).append("\n");
+            return null;
+        }
 
         // Only allow .zip files to be unzipped
         if (!Files.isRegularFile(src) || !srcPath.toLowerCase().endsWith(".zip")) return null;

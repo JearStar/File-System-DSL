@@ -593,7 +593,46 @@ public class ParserTest {
         assertAST(expectedAST, input);
     }
 
+    @Test
+    void mkdirDir() {
+        String input = "MKDIR DIR new_folder/;";
 
+        Directory dir = new Directory("new_folder/");
+        Mkdir mkdir = new Mkdir(dir);
+        Program expectedAST = new Program(List.of(mkdir));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void mkdirVar() {
+        String input = "SET VAR folderName DIR back_up/;" +
+                "MKDIR VAR folderName;";
+
+        Name varName = new Name("folderName");
+        Directory dir = new Directory("back_up/");
+        Set set = new Set(varName, dir);
+
+        Mkdir mkdir = new Mkdir(varName);
+        Program expectedAST = new Program(List.of(set, mkdir));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void mkdirIfCondition() {
+        // Test idempotency: Create directory only if it doesn't already exist
+        String input = "MKDIR DIR logs/ IF NOT IS_DIRECTORY;";
+
+        Directory dir = new Directory("logs/");
+        IsDirectory isDir = new IsDirectory();
+        NotCondition notCondition = new NotCondition(isDir);
+
+        Mkdir mkdir = new Mkdir(dir, notCondition);
+        Program expectedAST = new Program(List.of(mkdir));
+
+        assertAST(expectedAST, input);
+    }
 
     void assertAST(Program expectedAST, String input) {
         FileSystemLexer lexer = new FileSystemLexer(CharStreams.fromString(input));

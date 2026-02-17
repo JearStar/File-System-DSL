@@ -1,0 +1,1 @@
+MKDIR DIR {{NEW_DIR_PATH}};

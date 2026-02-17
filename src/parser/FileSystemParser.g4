@@ -2,7 +2,7 @@ parser grammar FileSystemParser;
 options { tokenVocab=FileSystemLexer; }
 
 program: statement+ EOF;
-statement: set | move | delete | copy | zip | unzip | for | list | print;
+statement: set | move | delete | copy | zip | unzip | for | list | print | mkdir;
 set: SET varname exp SEMICOLON;
 move: MOVE exp destination if? SEMICOLON;
 delete: DELETE exp if? SEMICOLON;
@@ -11,6 +11,7 @@ zip: ZIP exp destination if? SEMICOLON;
 unzip: UNZIP exp destination if? SEMICOLON;
 for: FOR varname IN destination DO statement+ END SEMICOLON;
 list: LIST destination SEMICOLON;
+mkdir: MKDIR destination if? SEMICOLON;
 print: PRINT varname if? SEMICOLON;
 
 if: IF conditionExpr;

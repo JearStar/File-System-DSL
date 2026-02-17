@@ -118,6 +118,17 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
             return new Delete((Exp) ctx.exp().accept(this));
         }
     }
+    @Override
+    public Mkdir visitMkdir(FileSystemParser.MkdirContext ctx) {
+        Destination dest = (Destination) ctx.destination().accept(this);
+
+        if (ctx.if_() != null) {
+            Condition cond = (Condition) ctx.if_().accept(this);
+            return new Mkdir(dest, cond); // Uses the two-argument constructor
+        } else {
+            return new Mkdir(dest); // Uses the single-argument constructor
+        }
+    }
 
     @Override
     public For visitFor(FileSystemParser.ForContext ctx) {
