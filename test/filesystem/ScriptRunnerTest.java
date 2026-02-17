@@ -296,7 +296,49 @@ public class ScriptRunnerTest {
 
         System.out.println("✅ Double loop test passed!");
     }
+    @Test
+    void testIsFileAndIsDirectoryCondition() throws Exception {
+        System.out.println("\n🔧 TEST: Conditional move with IS_FILE and IS_DIRECTORY");
 
+        // Create a dedicated source directory
+        Path srcDir = testFs.createDirectory("src");
+
+        // Create files and directories inside the source
+        Path file1 = testFs.createFile("src/file1.txt");
+        Path file2 = testFs.createFile("src/file2.log");
+        Path dir1 = testFs.createDirectory("src/dir1");
+        Path dir2 = testFs.createDirectory("src/dir2");
+        Path insideDir = testFs.createFile("src/dir1/inside.txt");
+
+        // Destination directories OUTSIDE the source folder
+        Path filesDest = testFs.createDirectory("files_dest");
+        Path dirsDest = testFs.createDirectory("dirs_dest");
+
+        // Script content to move files to filesDest and directories to dirsDest
+        Path scriptFile = createTestScript("is_file_directory.dsl",
+                "{{SRC_DIR}}", srcDir.toString(),
+                "{{FILES_DEST}}", filesDest.toString(),
+                "{{DIRS_DEST}}", dirsDest.toString()
+        );
+
+        // Run the script
+        runScript(scriptFile.toString());
+
+        // Assertions for IS_FILE
+        assertTrue(Files.exists(filesDest.resolve("file1.txt")), "file1 should have been moved to files_dest");
+        assertTrue(Files.exists(filesDest.resolve("file2.log")), "file2 should have been moved to files_dest");
+
+        // Assertions for IS_DIRECTORY
+        assertTrue(Files.exists(dirsDest.resolve("dir1")), "dir1 should have been moved to dirs_dest");
+        assertTrue(Files.exists(dirsDest.resolve("dir1/inside.txt")), "file inside dir1 should still exist");
+        assertTrue(Files.exists(dirsDest.resolve("dir2")), "dir2 should have been moved to dirs_dest");
+
+        // Source directory should no longer contain moved items
+        assertFalse(Files.exists(file1), "file1 should no longer be in source");
+        assertFalse(Files.exists(dir1), "dir1 should no longer be in source");
+
+        System.out.println("✅ IS_FILE and IS_DIRECTORY test passed!");
+    }
 
 
 }

@@ -284,6 +284,25 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
     }
 
     @Override
+    public String visit(EvalContext context, IsFile isFile) {
+        Path path = Path.of(context.conditionCandidate);
+        if (Files.exists(path) && Files.isRegularFile(path)) {
+            return "pass";
+        }
+        return null;
+    }
+
+    @Override
+    public String visit(EvalContext context, IsDirectory isDirectory) {
+        Path path = Path.of(context.conditionCandidate);
+        if (Files.exists(path) && Files.isDirectory(path)) {
+            return "pass";
+        }
+        return null;
+    }
+
+
+    @Override
     public String visit(EvalContext context, Size s) {
         Path path = Path.of(context.conditionCandidate);
         if (!Files.exists(path)) return null;
@@ -308,7 +327,6 @@ public class Evaluator implements FileManagementLangVisitor<EvalContext,String> 
 
         return null; // condition failed
     }
-
 
     public Map<Name, Directory> getDirectoryTable() {
         return directoryTable;

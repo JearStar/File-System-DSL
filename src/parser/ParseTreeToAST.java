@@ -85,6 +85,17 @@ public class ParseTreeToAST extends FileSystemParserBaseVisitor<Node> {
     }
 
     @Override
+    public IsFile visitIsFile(FileSystemParser.IsFileContext ctx) {
+        return new IsFile();
+    }
+
+    @Override
+    public IsDirectory visitIsDirectory(FileSystemParser.IsDirectoryContext ctx) {
+        return new IsDirectory();
+    }
+
+
+    @Override
     public Size visitSize(FileSystemParser.SizeContext ctx) {
         Size.Comparator comp = switch (ctx.comparator().getText()) {
             case "<" -> Size.Comparator.LT;

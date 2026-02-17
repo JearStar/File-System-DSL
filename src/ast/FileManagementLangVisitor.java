@@ -14,4 +14,6 @@ public interface FileManagementLangVisitor<C,T> {
     T visit(C context, StartsWith e);
     T visit(C context, Contains e);
     T visit(C context, Size s);
+    T visit(C context, IsFile i);
+    T visit(C context, IsDirectory i);
 }

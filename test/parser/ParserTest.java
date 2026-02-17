@@ -213,6 +213,57 @@ public class ParserTest {
         assertAST(expectedAST, input);
     }
 
+    @Test
+    void moveIfIsFile() {
+        String input = "MOVE DIR foo/ DIR bar/ IF IS_FILE;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        IsFile cond = new IsFile();
+        Move move = new Move(foo, bar, cond);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void moveIfIsDirectory() {
+        String input = "MOVE DIR foo/ DIR bar/ IF IS_DIRECTORY;";
+
+        Directory foo = new Directory("foo/");
+        Directory bar = new Directory("bar/");
+        IsDirectory cond = new IsDirectory();
+        Move move = new Move(foo, bar, cond);
+        Program expectedAST = new Program(List.of(move));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteIfIsFile() {
+        String input = "DELETE DIR foo/ IF IS_FILE;";
+
+        Directory foo = new Directory("foo/");
+        IsFile cond = new IsFile();
+        Delete delete = new Delete(foo, cond);
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+    @Test
+    void deleteIfIsDirectory() {
+        String input = "DELETE DIR foo/ IF IS_DIRECTORY;";
+
+        Directory foo = new Directory("foo/");
+        IsDirectory cond = new IsDirectory();
+        Delete delete = new Delete(foo, cond);
+        Program expectedAST = new Program(List.of(delete));
+
+        assertAST(expectedAST, input);
+    }
+
+
 
     @Test
     void forLoopInDir() {
